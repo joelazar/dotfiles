@@ -219,6 +219,22 @@
           },
           {
             "pattern": "~/.aws/config"
+          },
+          {
+            "pattern": "^\\S*[|^]\\S*$",
+            "regex": true
+          },
+          {
+            "pattern": "/etc/ssl/**"
+          },
+          {
+            "pattern": "/private/etc/ssl/**"
+          },
+          {
+            "pattern": "~/.ssh/allowed_signers"
+          },
+          {
+            "pattern": "~/.ssh/config.d/**"
           }
         ]
       }
@@ -258,7 +274,7 @@
         "regex": true
       },
       {
-        "pattern": "(curl|wget)\\b[^|]*\\|\\s*(ba)?sh\\b",
+        "pattern": "(curl|wget)\\s[^|]*\\|\\s*(sudo\\s+)?(ba|z)?sh\\b|(ba|z)?sh\\s+(-s\\s+)?<\\(\\s*(curl|wget)\\s",
         "description": "remote code execution (pipe to shell)",
         "regex": true
       },
@@ -268,7 +284,7 @@
         "regex": true
       },
       {
-        "pattern": "(^|[;&|(\\x60'\"\\n]|\\$\\()\\s*(\\w+=\\S*\\s+)*((sudo|env|exec|command|time|nohup)\\s+)*(\\S*/)?(ssh|scp|sftp|mosh|autossh)(\\s|$)",
+        "pattern": "(^|[;&|(\\x60'\"\\n]|\\$\\()\\s*(\\w+=\\S*\\s+)*((sudo|env|exec|command|time|nohup)\\s+)*(\\S*/)?(ssh|scp|sftp|mosh|autossh)(?!\\s+-[GVQ]\\b)(\\s|$)",
         "description": "remote shell / file transfer (ssh, scp, sftp, mosh)",
         "regex": true
       },
@@ -276,17 +292,132 @@
         "pattern": "(^|[;&|(\\x60'\"\\n]|\\$\\()\\s*(\\w+=\\S*\\s+)*((sudo|env|exec|command|time|nohup)\\s+)*(\\S*/)?rsync\\s[^;&|\\n]*?(^|\\s)[\\w.@-]+:",
         "description": "rsync to/from a remote host",
         "regex": true
+      },
+      {
+        "pattern": "git\\s+(-C\\s+\\S+\\s+)?push\\b[^\\n;&|]*(\\s--force(?!-with-lease)\\b|\\s-[a-zA-Z]*f[a-zA-Z]*\\b|\\s\\+[\\w/.-]+|\\s--delete\\b|\\s-d\\s|\\s:[\\w/.-]+|\\s--mirror\\b|\\s--prune\\b)",
+        "description": "git push that rewrites or deletes remote refs (--force, -f, +ref, --delete, :ref, --mirror)",
+        "regex": true
+      },
+      {
+        "pattern": "git\\s+(-C\\s+\\S+\\s+)?(checkout\\s+(-f\\b|(--\\s+)?\\.(?=\\s|$|;))|restore\\s+(?![^\\n;&|]*--staged)[^\\n;&|]*\\s\\.(?=\\s|$|;)|stash\\s+(drop|clear)\\b|branch\\s+[^\\n;&|]*(-D\\b|-[a-zA-Z]*d[a-zA-Z]*f\\b|--delete\\s+--force)|worktree\\s+remove\\b(?![^\\n;&|]*\\s(/private)?/tmp/)[^\\n;&|]*(--force|\\s-f\\b)|filter-branch\\b|filter-repo\\b|update-ref\\s+-d\\b|reflog\\s+(expire|delete)\\b)",
+        "description": "discards uncommitted work or deletes unmerged history (checkout ., restore ., stash drop/clear, branch -D, worktree remove --force, filter-branch, reflog expire)",
+        "regex": true
+      },
+      {
+        "pattern": "(^|[;&|(\\n`]|\\$\\()\\s*(\\w+=\\S*\\s+)*rm\\s+(-[a-eg-zA-Z]+\\s+)*(-[a-eg-zA-QS-Z]*[rR][a-eg-zA-QS-Z]*|--recursive)\\s+(?!(-[a-zA-Z]*f|--force)\\b)(?!['\\\"]?((/private)?/tmp/|\\$TMPDIR|\\$\\{?TMPDIR|/var/folders/))",
+        "description": "recursive delete without -f (rm -r) outside /tmp",
+        "regex": true
+      },
+      {
+        "pattern": "chezmoi\\s+(apply|update)(\\s+-[-\\w=]+)*\\s*($|[;&|)\\n])|chezmoi\\s+(destroy|purge)\\b|chezmoi\\s+init\\b[^\\n;&|]*--apply",
+        "description": "chezmoi apply/update without a target (AGENTS.md: apply individual files, never all at once)",
+        "regex": true
+      },
+      {
+        "pattern": "gh\\s+(pr\\s+(merge|close)\\b|pr\\s+review\\b[^\\n;&|]*--(approve|request-changes)|release\\s+(create|delete|delete-asset|upload|edit)\\b|repo\\s+(delete|archive|rename|create)\\b|repo\\s+edit\\b[^\\n;&|]*--(visibility|default-branch)|secret\\s+(set|delete)\\b|variable\\s+(set|delete)\\b|workflow\\s+(run|enable|disable)\\b|run\\s+(cancel|delete)\\b|issue\\s+(close|delete|transfer|lock)\\b|gist\\s+create\\b|api\\b[^\\n;&|]*(-X\\s*|--method[\\s=])(POST|PUT|PATCH|DELETE))",
+        "description": "GitHub write that others see or that is hard to undo (merge, approve, release, repo/secret/workflow changes, API mutations)",
+        "regex": true
+      },
+      {
+        "pattern": "(^|[;&|(\\s])((npm|pnpm|yarn|bun)\\s+publish|(cargo|poetry|uv|gem)\\s+(publish|push)|twine\\s+upload|goreleaser\\s+release|vsce\\s+publish|(docker|podman)\\s+(image\\s+)?push)\\b(?![^\\n;&|]*(--dry-run|--help))",
+        "description": "publishes a package or image",
+        "regex": true
+      },
+      {
+        "pattern": "kubectl\\b[^\\n;&|]*\\s(delete|apply|create|replace|patch|edit|scale|autoscale|rollout\\s+(restart|undo|pause|resume)|drain|cordon|uncordon|taint|label|annotate|set|exec|cp|debug|port-forward|run)\\b(?![^\\n;&|]*--dry-run)",
+        "description": "kubectl change or shell into a cluster",
+        "regex": true
+      },
+      {
+        "pattern": "kubectl\\b[^\\n;&|]*\\bget\\s+secrets?\\b[^\\n;&|]*(\\s-o\\s*\\S|--output)",
+        "description": "reads Kubernetes secret values",
+        "regex": true
+      },
+      {
+        "pattern": "helm\\s+(install|upgrade|uninstall|delete|rollback)\\b|(terraform|tofu|terragrunt)\\b[^\\n;&|]*\\s(apply|destroy|import|taint|untaint|force-unlock|state\\s+(rm|mv|push|replace-provider))\\b",
+        "description": "helm release or terraform/tofu state change",
+        "regex": true
+      },
+      {
+        "pattern": "aws\\s+(--\\S+\\s+\\S+\\s+)*[\\w-]+\\s+(delete|put|create|update|modify|terminate|run|start|stop|reboot|attach|detach|associate|disassociate|invoke|publish|send|revoke|authorize|deregister|register|restore|import|replace|reset|set)[\\w-]*\\b|aws\\s+s3\\s+(rm|mv|cp|sync)\\b[^\\n;&|]*\\ss3://|gcloud\\s[^\\n;&|]*\\s(create|delete|update|deploy|add-iam-policy-binding|remove-iam-policy-binding|ssh|scp|reset|stop|resize|patch|rollback)\\b|\\baz\\s[^\\n;&|]*\\s(create|delete|update|deploy|purge)\\b",
+        "description": "cloud API write",
+        "regex": true
+      },
+      {
+        "pattern": "aws\\s[^\\n;&|]*(secretsmanager\\s+get-secret-value|ssm\\s+get-parameters?\\b[^\\n;&|]*--with-decryption|configure\\s+(get|export-credentials)|sts\\s+get-session-token)",
+        "description": "reads cloud secrets",
+        "regex": true
+      },
+      {
+        "pattern": "(^|[;&|(\\s])(fly|flyctl)\\s+(deploy|destroy|ssh|sftp|proxy|secrets\\s+(set|unset|import)|scale|apps\\s+(destroy|restart)|machines?\\s+(stop|destroy|restart|update|run|kill|clone)|volumes\\s+(destroy|delete|create)|postgres\\s+connect)\\b",
+        "description": "Fly.io deploy, ssh or secrets",
+        "regex": true
+      },
+      {
+        "pattern": "gcx\\b[^\\n;&|]*\\s(resources\\s+(push|delete|edit)\\b|api\\b(?![^\\n;&|]*/api/ds/query)[^\\n;&|]*(-X\\s*|--method[\\s=])(POST|PUT|PATCH|DELETE)\\b)(?![^\\n;&|]*(--help|--dry-run))",
+        "description": "pushes, deletes or mutates production Grafana resources",
+        "regex": true
+      },
+      {
+        "pattern": "linear\\s+(issue\\s+(create|update|delete|start|comment\\s+(add|create|update|delete))|comment\\s+(add|create|update|delete)|project\\s+(create|update|delete)|label\\s+create|document\\s+(create|update|delete))\\b(?![^\\n;&|]*--help)",
+        "description": "creates or changes Linear issues/comments",
+        "regex": true
+      },
+      {
+        "pattern": "gws\\s+(?!schema\\b)[^\\n;&|]*\\s\\+?(send|reply|reply-all|forward|insert|delete|trash|untrash|patch|update|modify|move|import|create|share|batchModify|batchDelete)\\b(?![^\\n;&|]*--help)",
+        "description": "sends mail or changes calendar/drive via gws",
+        "regex": true
+      },
+      {
+        "pattern": "claude\\b(?=[^\\n]*\\s-p\\b)(?=[\\s\\S]*\\b([Ss]lack|[Gg]mail|[Ll]inear|[Nn]otion|[Cc]alendar|[Dd]rive|[Dd]ocs|[Ss]heets|[Gg]rafana)\\b)(?=[\\s\\S]*\\b([Pp]ost|[Ss]end|[Rr]eply(?!\\s+(with|only|in))|[Cc]reate|[Uu]pdate|[Dd]elete|[Cc]omment|[Aa]rchive|[Dd]raft|[Ii]nvite|[Ss]chedule|[Mm]ove|[Aa]ssign|[Rr]esolve)\\b)",
+        "description": "asks headless Claude Code to write through a connector (Slack, Gmail, Linear, Notion, Google)",
+        "regex": true
+      },
+      {
+        "pattern": "atuin\\s+(history\\s+(list|export)|search)\\b|security\\s+(find-(generic|internet)-password\\b[^\\n;&|]*\\s-[a-zA-Z]*[wg]\\b|dump-keychain|export)\\b|(^|[;&|(\\s])op\\s+(read|inject|item\\s+get|document\\s+get)\\b|gcloud\\s+auth\\s+(print-access-token|print-identity-token|application-default\\s+print-access-token)|az\\s+account\\s+get-access-token|vault\\s+(read|kv\\s+get)\\b|sops\\s+(-d|--decrypt|decrypt)\\b|(^|[;&|(\\s])pass\\s+show\\b|bw\\s+get\\b|(?<!\\$\\(\\s*)gh\\s+auth\\s+token\\s*($|[;&\\n]|>(?!\\s*/dev/null)|\\|(?!\\s*(docker|podman|helm|oras|crane)\\s+login))",
+        "description": "dumps shell history or a stored credential",
+        "regex": true
+      },
+      {
+        "pattern": "\\b(FLUSHALL|FLUSHDB|flushall|flushdb)\\b",
+        "description": "wipes a Redis database",
+        "regex": true
+      },
+      {
+        "pattern": "\\bcd\\s+[^;&|\\n]*\\.(pi|aws|kube|ssh|gnupg|docker|config/(gh|gcloud|op|sops|gcx|gws))\\b[^\\n]*?(^|[\\s'\\\"=<(])(auth\\.json|hosts\\.yml|credentials(\\.json)?|config\\.json|config\\.yaml|id_(rsa|ed25519|ecdsa))(?=$|[\\s'\\\";|)])",
+        "description": "reads a protected file through a relative path after cd (path policies resolve against the session cwd, not the cd target)",
+        "regex": true
+      },
+      {
+        "pattern": "(>>?\\s*|\\btee\\s+(-a\\s+)?|\\bsed\\s+-i\\s*(''\\s*)?[^\\n;&|]*\\s|\\b(cp|mv|install|ln)\\s[^\\n;&|]*\\s|open\\([^)]*)['\"]?((~|\\$HOME|/Users/joelazar)/\\.(pi/agent/(extensions/guardrails\\.json|settings\\.json)|claude/settings(\\.local)?\\.json))|expanduser\\(['\"]~/\\.(claude/settings|pi/agent/(settings|extensions/guardrails))[^\\n]*['\"]w['\"]",
+        "description": "modifies live agent safety config instead of the chezmoi source",
+        "regex": true
+      },
+      {
+        "pattern": "git\\s+(-[cC]\\s+\\S+\\s+)*remote\\s+(add|set-url)\\b",
+        "description": "changing where git pushes go (remote add/set-url)",
+        "regex": true
+      },
+      {
+        "pattern": "\\b(ngrok\\s+(http|tcp|tls|start)|cloudflared\\s+tunnel|tailscale\\s+(funnel|serve))\\b",
+        "description": "exposing a local service to the network (tunnel/funnel)",
+        "regex": true
+      },
+      {
+        "pattern": "(curl|wget)\\s[^|\\n]*\\|\\s*(sudo\\s+)?((ba|z|fi|da)?sh|python3?|node|perl|ruby)\\s*(-\\s*)?($|[;&|)\\n])|(ba|z)?sh\\s+(-c\\s+)?[\"']?(\\$\\(|<\\()\\s*(curl|wget)\\b",
+        "description": "remote code execution (download piped to an interpreter)",
+        "regex": true
       }
     ],
     "autoDenyPatterns": [
       {
-        "pattern": "rm\\s+(-[a-zA-Z]+\\s+)*(/|~|\\$HOME|\\$\\{HOME\\})(\\s|$)",
+        "pattern": "(^|[;&|(\\x60'\"\\s/])rm\\s+(-[a-zA-Z]+\\s+)*(/|~|\\$HOME|\\$\\{HOME\\})(\\s|$)",
         "description": "catastrophic rm target (/ or home)",
         "regex": true,
         "terminate": true
       },
       {
-        "pattern": "rm\\s+(-[a-zA-Z]+\\s+)*(/|~|\\$HOME|\\$\\{HOME\\}|\\.|\\.\\.)/\\*",
+        "pattern": "(^|[;&|(\\x60'\"\\s/])rm\\s+(-[a-zA-Z]+\\s+)*(/|~|\\$HOME|\\$\\{HOME\\}|\\.|\\.\\.)/\\*",
         "description": "catastrophic rm wildcard target",
         "regex": true,
         "terminate": true
@@ -307,13 +438,45 @@
         "regex": true
       },
       {
-        "pattern": "(^|[;&(\\x60\\n]|\\|\\s|\\s)(printenv|env)\\s*($|[;&)\\x60'\"\\n]|\\|(?!\\s*(cut\\s+-d\\s*['\"]?=['\"]?\\s+-f\\s*1|sed\\s+(-E\\s+)?['\"]?s/=\\.?\\*|(rg|grep)\\s+['\"]?\\^PI_['\"]?(\\s|$))))",
-        "description": "dumping the whole environment exposes secrets. List names only with `env | cut -d= -f1`, or check one var with ${VAR:+set}.",
+        "pattern": "(^|[;&(\\x60\\n]|\\|\\s|\\s)(printenv|env)\\s*($|[;&)\\n]|\\|(?!\\s*((cut\\s+-d\\s*['\"]?=['\"]?\\s+-f\\s*1|sed\\s+(-E\\s+)?['\"]?s\\/=\\.?\\*\\/|wc\\b)|(rg|grep)\\s+['\"]?\\^PI_['\"]?(\\s|$)|(rg|grep)(\\s+('[^'\\n]*'|\"[^\"\\n]*\"|[^\\s|;&'\"]+))+\\s*\\|\\s*(cut\\s+-d\\s*['\"]?=['\"]?\\s+-f\\s*1|sed\\s+(-E\\s+)?['\"]?s\\/=\\.?\\*\\/|wc\\b)|(rg|grep)\\s+-\\w*c\\w*\\s)))|(^|[;&\\n])\\s*(printenv|env)\\s*[\\x60'\"]|(^|\\s)(ssh(\\s+[^\\s'\"\\x60;&|]+)+|-c)\\s+['\"\\x60]\\s*(printenv|env)\\s*(['\"\\x60]|\\|(?!\\s*((cut\\s+-d\\s*['\"]?=['\"]?\\s+-f\\s*1|sed\\s+(-E\\s+)?['\"]?s\\/=\\.?\\*\\/|wc\\b)|(rg|grep)\\s+['\"]?\\^PI_['\"]?(\\s|$)|(rg|grep)(\\s+('[^'\\n]*'|\"[^\"\\n]*\"|[^\\s|;&'\"]+))+\\s*\\|\\s*(cut\\s+-d\\s*['\"]?=['\"]?\\s+-f\\s*1|sed\\s+(-E\\s+)?['\"]?s\\/=\\.?\\*\\/|wc\\b)|(rg|grep)\\s+-\\w*c\\w*\\s)))",
+        "description": "dumping the whole environment exposes secrets. List names only with `env | cut -d= -f1`, strip values with `env | rg X | sed 's/=.*//'`, or check one var with ${VAR:+set}.",
         "regex": true
       },
       {
         "pattern": "/proc/[^/\\n]*/environ",
         "description": "reading a process environment (/proc/*/environ) exposes secrets.",
+        "regex": true
+      },
+      {
+        "pattern": "(\\bset\\s+(-[a-zA-Z]*S[a-zA-Z]*|--show)|\\b(declare|typeset)\\s+-[a-zA-Z]*p[a-zA-Z]*)\\s+\\$?\\w*(TOKEN|SECRET|PASSW(OR)?D|PASSPHRASE|API_?KEY|PRIVATE_KEY|ACCESS_KEY|CREDENTIALS?|DATABASE_URL|DB_URL|REDIS_URL|DSN|CONNECTION_STRING)\\w*",
+        "description": "printing a secret shell variable via set -S/--show, declare -p or typeset -p. Check presence with ${VAR:+set} instead.",
+        "regex": true
+      },
+      {
+        "pattern": "(^|[;&|(\\n'\"]\\s*)(set\\s+(-[a-zA-Z]*S[a-zA-Z]*|--show)|export\\s+-p|declare\\s+-[a-zA-Z]*[px][a-zA-Z]*|typeset\\s+-[a-zA-Z]*[px][a-zA-Z]*)\\s*($|[;&|)'\"\\n])",
+        "description": "dumping all shell variables exposes secrets. List names only, or check one var with ${VAR:+set}.",
+        "regex": true
+      },
+      {
+        "pattern": "(^|[;&|(\\x60'\"\\s])(sudo\\s+)?(diskutil\\s+(eraseDisk|eraseVolume|reformat|partitionDisk|zeroDisk|randomDisk|secureErase|resetFusion|appleRAID|coreStorage|cs|disableJournal|disableOwnership|apfs\\s+(delete\\w*|eraseVolume|changePassphrase|decryptVolume))|newfs(_\\w+)?)\\b",
+        "description": "destructive disk/volume operation (diskutil erase/partition/apfs delete, newfs). Ask Joe to run it himself.",
+        "regex": true,
+        "terminate": false
+      },
+      {
+        "pattern": "(^|[;&|(\\x60'\"\\s])rm\\s+(-[a-zA-Z]+\\s+)*[\"']?((~|\\$HOME|\\$\\{HOME\\}|/Users/joelazar)/(Code|\\.local/share/chezmoi|Obsidian|Documents|Desktop|Library)|/(usr|etc|bin|sbin|var|opt|System|Library|Applications|Users|private|Volumes))/?[\"']?(\\s|$|[;&|)])",
+        "description": "recursive delete of a critical directory (~/Code, chezmoi source, Obsidian, top-level system dirs). Ask Joe to do it.",
+        "regex": true,
+        "terminate": true
+      },
+      {
+        "pattern": "(^|[;&|(\\x60'\"\\s])rm\\s+(-[a-zA-Z]+\\s+)*\"?\\$\\{?\\w+\\}?\"?/\\*",
+        "description": "rm of a glob under a shell variable: if the variable is empty this deletes from /. Use \"${VAR:?}\"/* or a literal path.",
+        "regex": true
+      },
+      {
+        "pattern": "(^|[;&\\n]|&&|\\|\\|)\\s*gh\\s+auth\\s+(token\\s*($|[;&\\n])|status\\b[^;&|\\n]*(--show-token|\\s-t\\b))",
+        "description": "printing a GitHub token into the transcript. Pass it inline instead, e.g. GH_TOKEN=$(gh auth token) cmd or gh auth token | docker login --password-stdin.",
         "regex": true
       }
     ],
