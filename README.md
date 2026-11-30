@@ -123,7 +123,7 @@ This repo currently tracks config for:
 
 - [Claude Code](https://docs.anthropic.com/en/docs/build-with-claude/claude-code) in [`dot_claude/`](dot_claude/)
 - [Pi](https://github.com/earendil-works/pi-mono) in [`dot_pi/`](dot_pi/)
-- [llama.cpp](https://github.com/ggml-org/llama.cpp) (`llama-server`) for local models in router mode (pi: `/llama`, `/model`), kept running by a launch agent
+- [llama.cpp](https://github.com/ggml-org/llama.cpp) (`llama-server`) for local models in router mode (pi: `/llama`, `/model`), kept running by a launch agent; GGUFs live in `~/Models`, TTS models in `~/Models/voice`
 
 Codex and Antigravity CLI are installed from the Brewfile but carry no tracked config. Topgrade updates all of these agents (brew step) plus Pi's local packages.
 
@@ -260,8 +260,8 @@ Most of the personal helpers live in [`private_dot_local/bin/`](private_dot_loca
 | [`git-pr`](private_dot_local/bin/executable_git-pr)                           | `git pr`: fills in every PR field, then shows a review screen (lazygit `ctrl+r`)                          |
 | [`git-sync`](private_dot_local/bin/executable_git-sync)                       | `git sync [--hard] [--submodules] [dir...]`: fetch and fast-forward repos and submodules (lazygit `U`)    |
 | [`git-wt`](private_dot_local/bin/executable_git-wt)                           | `git wt <branch>`: worktree under the `gj` layout; fish `gwt` also cds into it                            |
-| [`kokoro`](private_dot_local/bin/executable_kokoro)                           | Local text-to-speech via the Kokoro ONNX model                                                            |
-| [`listen-later`](private_dot_local/bin/executable_listen-later)               | Turns an article, file, or text into a Kokoro-narrated Spotify episode                                    |
+| [`speak`](private_dot_local/bin/executable_speak)                             | `speak hello`: local text-to-speech (models in `~/Models/voice`), plays or writes a WAV                   |
+| [`listen-later`](private_dot_local/bin/executable_listen-later)               | Turns an article, file, or text into a locally narrated Spotify episode                                   |
 | [`pi`](private_dot_local/bin/executable_pi)                                   | Runs the Pi agent CLI through the mise-managed Node 26 runtime                                            |
 | [`restic-backup`](private_dot_local/bin/executable_restic-backup)             | Backs up selected dotfiles and configs to `$RESTIC_REPOSITORY` via restic                                 |
 | [`restic-maintain`](private_dot_local/bin/executable_restic-maintain)         | Prunes old snapshots from the restic backup repo                                                          |

@@ -1,0 +1,129 @@
+#!/usr/bin/env -S uv run --script --quiet
+# /// script
+# requires-python = ">=3.10"
+# dependencies = ["ptts>=0.8"]
+# ///
+"""
+speak — local, offline text-to-speech.
+
+Examples:
+  speak hello there                 # play through the speakers
+  pbpaste | speak                   # read stdin
+  speak -f notes.txt -o notes.wav   # write a WAV instead of playing
+  speak -v Juniper -s 1.1 "faster, different voice"
+  speak --list-voices
+  speak --batch seg_*.txt           # write seg_*.wav next to each file (used by listen-later)
+
+Models live in ~/Models/voice:
+  phonon-40m-en   default model (CC BY-NC 4.0, gated on Hugging Face)
+  phonon-voices   voice catalog (37 English voices)
+Override with -m/--model (local dir or hf://owner/name) or $SPEAK_MODEL.
+
+Download (once, after accepting the terms on Hugging Face and `hf auth login`):
+  uvx --from huggingface_hub hf download gradium/phonon-40m-en --exclude '*.gguf' --local-dir ~/Models/voice/phonon-40m-en
+  uvx --from huggingface_hub hf download gradium/phonon-voices --exclude 'samples/*' --local-dir ~/Models/voice/phonon-voices
+"""
+from __future__ import annotations
+
+import argparse
+import os
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+MODELS = Path.home() / "Models" / "voice"
+DEFAULT_MODEL = os.environ.get("SPEAK_MODEL", str(MODELS / "phonon-40m-en"))
+VOICE_CATALOG = MODELS / "phonon-voices"
+DEFAULT_VOICE = os.environ.get("SPEAK_VOICE", "Hadley")
+
+DOWNLOAD_HINT = "model not found: {path} (see the download commands at the top of speak)"
+
+
+def load(model: str, speed: float):
+    import ptts
+
+    if not model.startswith("hf://") and not (Path(model) / "config.json").exists():
+        sys.exit(DOWNLOAD_HINT.format(path=model))
+    catalog = str(VOICE_CATALOG) if VOICE_CATALOG.exists() else None
+    tts = ptts.TTS(model, lang="en", voice_catalog=catalog)
+    # shortcut: duration_delta is not a true multiplier (-0.3 ~ 1.2x, +0.3 ~ 0.87x);
+    # calibrate if you start using speeds far from 1.0.
+    if speed != 1.0:
+        tts.set_conditions({"duration_delta": round(1.0 - speed, 2)})
+    return tts
+
+
+def batch(tts, voice: str, files: list[str]) -> int:
+    failed = 0
+    for f in files:
+        text = Path(f).read_text(encoding="utf-8").strip()
+        out = str(Path(f).with_suffix(".wav"))
+        for attempt in range(3):
+            try:
+                # Fixed seed keeps the timbre consistent across segments.
+                tts.save(out, text, voice=voice, seed=1 + attempt)
+                print(f"[speak] wrote {out}", file=sys.stderr)
+                break
+            except Exception as e:  # noqa: BLE001 - retry any synthesis failure
+                print(f"[speak] {f} attempt {attempt + 1} failed: {e}", file=sys.stderr)
+        else:
+            failed += 1
+    return 1 if failed else 0
+
+
+def main() -> int:
+    p = argparse.ArgumentParser(
+        prog="speak", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    p.add_argument("text", nargs="*", help="text to speak (default: stdin)")
+    p.add_argument("-f", "--file", help="read text from a file")
+    p.add_argument("-o", "--output", help="write a WAV here instead of playing")
+    p.add_argument("-v", "--voice", default=DEFAULT_VOICE, help=f"voice name (default: {DEFAULT_VOICE})")
+    p.add_argument("-s", "--speed", type=float, default=1.0, help="speed multiplier (default: 1.0)")
+    p.add_argument("-m", "--model", default=DEFAULT_MODEL, help="model dir or hf://owner/name")
+    p.add_argument("--batch", action="store_true", help="treat args as .txt files, write .wav next to each")
+    p.add_argument("--list-voices", action="store_true", help="list English voices and exit")
+    args = p.parse_args()
+
+    if args.list_voices:
+        import ptts
+
+        catalog = str(VOICE_CATALOG) if VOICE_CATALOG.exists() else ptts.DEFAULT_VOICE_CATALOG
+        for v in ptts.catalog_voices(catalog):
+            if v.get("language") == "en":
+                print(f"{v['name']:<12} {v.get('description', '')}")
+        return 0
+
+    tts = load(args.model, args.speed)
+
+    if args.batch:
+        if not args.text:
+            p.error("--batch needs .txt files")
+        return batch(tts, args.voice, args.text)
+
+    if args.file:
+        text = Path(args.file).read_text(encoding="utf-8")
+    elif args.text:
+        text = " ".join(args.text)
+    elif not sys.stdin.isatty():
+        text = sys.stdin.read()
+    else:
+        p.error("no text — pass it as arguments, -f FILE, or on stdin")
+    text = text.strip()
+    if not text:
+        p.error("text is empty")
+
+    if args.output:
+        tts.save(args.output, text, voice=args.voice, seed=1)
+        print(f"[speak] wrote {args.output}", file=sys.stderr)
+        return 0
+
+    with tempfile.NamedTemporaryFile(suffix=".wav") as tmp:
+        tts.save(tmp.name, text, voice=args.voice, seed=1)
+        subprocess.run(["afplay", tmp.name], check=False)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

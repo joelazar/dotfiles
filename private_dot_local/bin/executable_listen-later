@@ -8,14 +8,12 @@
 #
 # Options:
 #   -t, --title <title>   Episode title (default: derived from source)
-#   -e, --engine <name>   TTS engine: phonon or kokoro (default: phonon)
-#   -v, --voice <voice>   Voice (default: Hadley for phonon, af_heart for kokoro)
+#   -v, --voice <voice>   Voice (default: Hadley; list with speak --list-voices)
 #   -s, --speed <n>       Speech speed multiplier (default: 1.0)
 #   -S, --summarize       Summarize the content with pi before narrating
 #       --minutes <n>     Target length in minutes for --summarize (default: 4)
 #       --show <name>     Target show (default: "📥 Listen Later")
 #       --wait            Poll until the episode is READY before exiting
-#       --jobs <n>        Parallel kokoro workers (default: min(4, ncpu))
 #       --keep            Keep the work directory after success
 #   -h, --help            Show this help
 #
@@ -23,6 +21,7 @@
 # --summarize, pi condenses the source to a spoken-word summary first.
 # URLs and .html files go through trafilatura (article text + title, author,
 # date, og:image). Chapters come from the article's headings, else pi titles them.
+# Narration uses `speak` (local TTS, models in ~/Models/voice).
 
 set -euo pipefail
 
@@ -36,8 +35,7 @@ die() {
 }
 info() { printf '\033[36m==>\033[0m %s\n' "$*" >&2; }
 
-ENGINE="phonon"
-VOICE=""
+VOICE="Hadley"
 SPEED="1.0"
 SHOW_NAME="📥 Listen Later"
 TITLE=""
@@ -48,18 +46,12 @@ MINUTES=4
 INNER_MS=300
 OUTER_MS=600
 WPM=150
-NCPU=$(sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null || echo 4)
-JOBS=$((NCPU > 4 ? 4 : NCPU))
 SOURCES=()
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
     -t | --title)
         TITLE="$2"
-        shift 2
-        ;;
-    -e | --engine)
-        ENGINE="$2"
         shift 2
         ;;
     -v | --voice)
@@ -86,16 +78,12 @@ while [[ $# -gt 0 ]]; do
         WAIT=1
         shift
         ;;
-    --jobs)
-        JOBS="$2"
-        shift 2
-        ;;
     --keep)
         KEEP=1
         shift
         ;;
     -h | --help)
-        sed -n '2,/^$/p' "$0" | sed 's/^# \?//'
+        sed -n '2,/^$/p' "$0" | sed -E 's/^# ?//'
         exit 0
         ;;
     -*) die "Unknown option: $1" ;;
@@ -106,14 +94,7 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
-case "$ENGINE" in
-phonon) : "${VOICE:=Hadley}" ;;
-kokoro) : "${VOICE:=af_heart}" ;;
-*) die "unknown engine: $ENGINE (use phonon or kokoro)" ;;
-esac
-[[ "$ENGINE" == "kokoro" ]] && { cmd_exists kokoro || die "kokoro is required but not on PATH"; }
-
-for bin in ffmpeg ffprobe jq save-to-spotify uv curl; do
+for bin in speak ffmpeg ffprobe jq save-to-spotify uv curl; do
     cmd_exists "$bin" || die "$bin is required but not on PATH"
 done
 
@@ -319,45 +300,9 @@ PY
     NSEG=$(python3 "$WORK/prep.py" "$WORK" "$WPM")
     info "Segments: $NSEG"
 
-    info "Rendering with $ENGINE (voice=$VOICE speed=$SPEED)"
-    if [[ "$ENGINE" == "phonon" ]]; then
-        cat >"$WORK/phonon.py" <<'PY'
-# /// script
-# requires-python = ">=3.10"
-# dependencies = ["ptts>=0.6"]
-# ///
-import sys
-import ptts
-
-voice, speed, files = sys.argv[1], float(sys.argv[2]), sys.argv[3:]
-tts = ptts.TTS(lang="en")
-# shortcut: duration_delta is not a true multiplier (-0.3 ~ 1.2x, +0.3 ~ 0.87x on Hadley);
-# calibrate if you start using speeds far from 1.0.
-if speed != 1.0:
-    tts.set_conditions({"duration_delta": round(1.0 - speed, 2)})
-failed = 0
-for f in files:
-    text = open(f, encoding="utf-8").read().strip()
-    out = f.rsplit(".", 1)[0] + ".wav"
-    for attempt in range(3):
-        try:
-            # Fixed seed keeps the timbre consistent across segments.
-            tts.save(out, text, voice=voice, seed=1 + attempt)
-            print(f"[phonon] wrote {out}", file=sys.stderr)
-            break
-        except Exception as e:  # noqa: BLE001 - retry any synthesis failure
-            print(f"[phonon] {f} attempt {attempt + 1} failed: {e}", file=sys.stderr)
-    else:
-        failed += 1
-sys.exit(1 if failed else 0)
-PY
-        uv run --quiet "$WORK/phonon.py" "$VOICE" "$SPEED" "$WORK"/seg_*.txt \
-            2>"$WORK/tts.log" || true
-    else
-        # One process, model loaded per worker, CPU threads split between workers.
-        kokoro --voice "$VOICE" --speed "$SPEED" --jobs "$JOBS" "$WORK"/seg_*.txt \
-            2>"$WORK/tts.log" || true
-    fi
+    info "Rendering with speak (voice=$VOICE speed=$SPEED)"
+    speak --batch --voice "$VOICE" --speed "$SPEED" "$WORK"/seg_*.txt \
+        2>"$WORK/tts.log" || true
 
     MISSING=0
     for txt in "$WORK"/seg_*.txt; do
