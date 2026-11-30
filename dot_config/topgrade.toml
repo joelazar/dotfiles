@@ -20,6 +20,7 @@ autoremove = true
 
 [git]
 max_concurrency = 10
-repos = ["~/Code/**"]
+# Fixed depths, not "**": recursive globbing follows node_modules symlink loops
+repos = ["~/Code/*/*", "~/Code/*/*/*", "~/Code/worktree/*/*/*"]
 # Feature branches without an upstream: fetch the default branch instead of failing
 fallback_to_fetch_default = true
