@@ -1,8 +1,7 @@
 # yaml-language-server: $schema=https://gh-dash.dev/schema.json
 prSections:
   - title: 🚀 My PRs
-    # golang-migrate#1286 is stale upstream, hidden on purpose.
-    filters: is:open author:@me -repo:golang-migrate/migrate sort:created-desc
+    filters: is:open author:@me -repo:golang-migrate/migrate -repo:grafana/grafana sort:created-desc
   - title: 🆕 Review requested
     filters: is:open -is:draft review-requested:@me -author:@me -assignee:@me sort:updated-desc updated:>={{ nowModify "-4w" }} -author:renovate[bot] -author:github-actions[bot] -author:dependabot[bot] -author:onomondo-org -author:onomondo-github-actions[bot]
   - title: 👀 Involves me
