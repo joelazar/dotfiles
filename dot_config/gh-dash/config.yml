@@ -20,6 +20,9 @@ prSections:
     limit: 10
     repoOnly: true
 issuesSections:
+  - title: 📋 Issues
+    filters: is:open
+    repoOnly: true
   - title: 📋 My Issues
     filters: is:open author:@me
   - title: 🎯 Assigned
