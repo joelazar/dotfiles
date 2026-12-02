@@ -2,6 +2,9 @@
 idiomatic_version_file_enable_tools = ["node"]
 auto_install = true
 trusted_config_paths = ["~/Code/onomondo", "~/Code/joelazar"]
+# Use Homebrew's uv outside projects that pin one; a uv shim with no global
+# version errors instead of falling back (e.g. `brew bundle dump` runs `uv tool list`)
+shims.exclude = ["uv", "uvx"]
 
 [tools]
 node = "26"

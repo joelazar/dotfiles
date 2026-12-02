@@ -86,6 +86,8 @@ brew "ghostscript"
 brew "git"
 # Syntax-highlighting pager for git and diff output
 brew "git-delta"
+# Quickly rewrite git repository history
+brew "git-filter-repo"
 # Git extension for versioning large files
 brew "git-lfs"
 # Git extension to generate reports for standup meetings
@@ -192,6 +194,8 @@ brew "rust"
 brew "scrcpy"
 # Intuitive find & replace CLI
 brew "sd"
+# 7-Zip is a file archiver with a high compression ratio
+brew "sevenzip"
 # CLI to update and use Solo 2 security keys
 brew "solo2-cli"
 # SOund eXchange: universal sound sample translator
@@ -294,7 +298,9 @@ cask "codex"
 cask "discord"
 # Web browser
 cask "firefox"
+# Monospaced coding font with programming ligatures
 cask "font-maple-mono"
+# Monospaced coding font with Nerd Fonts icons
 cask "font-maple-mono-nf"
 # Kext-less implementation of FUSE
 cask "fuse-t"
