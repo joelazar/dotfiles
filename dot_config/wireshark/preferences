@@ -254,7 +254,7 @@ gui.column.format:
 	"OTID", "%Cus:tcap.otid:1:U",
 	"DTID", "%Cus:tcap.dtid:1:U",
 	"TEID", "%Cus:gtpv2.teid || gtp.teid:1:U",
-	"Cause", "%Cus:gtpv2.cause || gtp.cause || diameter.Experimental-Result-Code || diameter.Result-Code || gsm_old.errorCode:1:R",
+	"Cause", "%Cus:gtpv2.cause || gtp.cause || diameter.Experimental-Result-Code || diameter.Result-Code || mapx.error:1:R",
 	"Calling GT", "%Cus:sccp.calling.digits:1:U",
 	"Called GT", "%Cus:sccp.called.digits:1:U",
 	"Diameter App", "%Cus:diameter.applicationId:1:U",
