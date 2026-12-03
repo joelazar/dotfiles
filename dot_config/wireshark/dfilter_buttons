@@ -1,9 +1,10 @@
-# Display filter toolbar buttons (managed by chezmoi)
-"TRUE","Errors","gsm_old.errorCode || gtpv2.cause >= 64 || (gtp.cause >= 192 && gtp.cause != 254) || diameter.Experimental-Result-Code || diameter.Result-Code >= 3000 || tcap.abort_element || tcap.reject_element || tcap.returnError_element || sctp.chunk_type == 6","Rejections, MAP errors, TCAP aborts, SCTP aborts"
-"TRUE","Attach","gsm_old.localValue in {2,22,23,56,57} || gtpv2.message_type in {32,33}","Location update, authentication, create session"
+# Display filter toolbar buttons (managed by chezmoi). ${...} macros live in dmacros.
+"TRUE","Errors","${err}","Everything coloured red: see dmacros"
+"TRUE","Attach","gsm_old.localValue in {2,23,56} || diameter.cmd.code in {316,318} || gtpv2.message_type in {32,33}","Authentication, location update, create session"
 "TRUE","Session","gtpv2.message_type in {32,33,34,35,36,37} || gtp.message in {0x10,0x11,0x12,0x13,0x14,0x15}","GTP session and PDP context lifecycle"
-"TRUE","Detach","gsm_old.localValue in {3,67} || gtpv2.message_type in {36,37} || gtp.message in {0x14,0x15}","Cancel location, purge, delete session/PDP"
+"TRUE","Detach","gsm_old.localValue in {3,67} || diameter.cmd.code in {317,321} || gtpv2.message_type in {36,37} || gtp.message in {0x14,0x15}","Cancel location, purge, delete session/PDP"
 "TRUE","MAP","gsm_map","GSM MAP only"
 "TRUE","Diameter","diameter","Diameter only"
-"TRUE","SMS","gsm_sms || gsm_old.localValue in {44,45,46,63}","SMS delivery and routing info"
-"TRUE","No retrans","!sctp.retransmission","Hide SCTP retransmissions"
+"TRUE","SMS","gsm_sms || smpp || gsm_old.localValue in {44,45,46,63,66}","SMS delivery and routing info"
+"TRUE","Warnings","${warn}","Transport trouble, NXDOMAIN, BFD down, TLS alerts"
+"TRUE","No noise","!${noise}","Hide keepalives, echoes, GTP-U and SCTP control frames"

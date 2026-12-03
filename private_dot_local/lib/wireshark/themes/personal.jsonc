@@ -1,0 +1,87 @@
+// Catppuccin Mocha for Wireshark 5 (managed by chezmoi)
+//
+// Copy of the bundled "Catppuccin Mocha" theme (Latte for light mode),
+// kept as the "personal" theme so it survives reinstalls. Changes from
+// the bundled theme:
+//   - selection is Surface 1 (#45475a), easier to spot among the
+//     coloured rows of coloring_rules.jsonc
+//   - marked packets are Yellow, so they never look like a Mauve accent
+// Packet coloring rules are profile data, see coloring_rules.jsonc.
+{
+	"meta": {
+		"name": "Catppuccin Mocha (Joe)",
+		"version": 1,
+		"author": "Jozsef Lazar",
+		"description": "Bundled Catppuccin Mocha with a stronger selection, for telco signalling traces."
+	},
+
+	"brand": {
+		"primary": { "light": "#8839ef", "dark": "#cba6f7" }
+	},
+
+	"accent": {
+		"success": { "light": "#40a02b", "dark": "#a6e3a1" },
+		"warning": { "light": "#df8e1d", "dark": "#f9e2af" },
+		"error":   { "light": "#d20f39", "dark": "#f38ba8" },
+		"info":    { "light": "#1e66f5", "dark": "#89b4fa" }
+	},
+
+	"palette": {
+		"window":        { "light": "#e6e9ef", "dark": "#181825" },
+		"windowText":    { "light": "#4c4f69", "dark": "#cdd6f4" },
+		"base":          { "light": "#eff1f5", "dark": "#1e1e2e" },
+		"text":          { "light": "#4c4f69", "dark": "#cdd6f4" },
+		"alternateBase": { "light": "#e6e9ef", "dark": "#181825" },
+		"mid":           { "light": "#8c8fa1", "dark": "#7f849c" },
+		"midlight":      { "light": "#ccd0da", "dark": "#313244" }
+	},
+
+	"expert": {
+		"comment":    { "light": "#c3ddc2", "dark": "#475950" },
+		"chat":       { "light": "#bbcef5", "dark": "#3e4b6b" },
+		"note":       { "light": "#b9d9de", "dark": "#415960" },
+		"warn":       { "light": "#ebd8bf", "dark": "#605955" },
+		"error":      { "light": "#e8b8c6", "dark": "#5e3f53" },
+		"foreground": { "light": "#4c4f69", "dark": "#cdd6f4" }
+	},
+
+	"packets": {
+		"selection":     { "light": "#bcc0cc", "dark": "#45475a" },
+		"selectionText": { "light": "#4c4f69", "dark": "#cdd6f4" },
+		"inactive":      { "light": "#dee0e6", "dark": "#313244" },
+		"inactiveText":  { "light": "#4c4f69", "dark": "#cdd6f4" },
+		"marked":        { "light": "#df8e1d", "dark": "#f9e2af" },
+		"markedText":    { "light": "#eff1f5", "dark": "#1e1e2e" },
+		"ignored":       { "light": "#e6e9ef", "dark": "#181825" },
+		"ignoredText":   { "light": "#9ca0b0", "dark": "#6c7086" }
+	},
+
+	"conversation": {
+		"client":     { "light": "#ecd6de", "dark": "#3e2e40" },
+		"clientText": { "light": "#c10e35", "dark": "#f38ba8" },
+		"server":     { "light": "#d6e0f5", "dark": "#2e344d" },
+		"serverText": { "light": "#1b5ad9", "dark": "#89b4fa" }
+	},
+
+	"filter": {
+		"bookmarkMatch": { "light": "#df8e1d", "dark": "#f9e2af" },
+		"history":       { "light": "#7c7f93", "dark": "#9399b2" }
+	},
+
+	"graphs": [
+		{ "light": "#1e66f5", "dark": "#89b4fa" },
+		{ "light": "#d20f39", "dark": "#f38ba8" },
+		{ "light": "#40a02b", "dark": "#a6e3a1" },
+		{ "light": "#df8e1d", "dark": "#f9e2af" },
+		{ "light": "#8839ef", "dark": "#cba6f7" },
+		{ "light": "#179299", "dark": "#94e2d5" },
+		{ "light": "#fe640b", "dark": "#fab387" },
+		{ "light": "#ea76cb", "dark": "#f5c2e7" },
+		{ "light": "#04a5e5", "dark": "#89dceb" },
+		{ "light": "#e64553", "dark": "#eba0ac" },
+		{ "light": "#7287fd", "dark": "#b4befe" },
+		{ "light": "#209fb5", "dark": "#74c7ec" },
+		{ "light": "#dd7878", "dark": "#f2cdcd" },
+		{ "light": "#7c7f93", "dark": "#9399b2" }
+	]
+}

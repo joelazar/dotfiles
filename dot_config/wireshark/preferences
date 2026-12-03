@@ -1,4 +1,4 @@
-# Configuration file for Wireshark 4.6.9.
+# Configuration file for Wireshark 5.0.0.
 #
 # This file is regenerated each time preferences are saved within
 # Wireshark. Making manual changes should be safe, however.
@@ -11,10 +11,6 @@
 # One of: NEVER, AUTOMATIC, ALWAYS
 # (case-insensitive).
 #gui.console_open: NEVER
-
-# Restore current display filter after following a stream?
-# true or false (case-insensitive)
-#gui.restore_filter_after_following_stream: FALSE
 
 # Where to start the File Open dialog box
 # One of: LAST_OPENED, SPECIFIED, CWD
@@ -155,6 +151,14 @@
 # true or false (case-insensitive)
 #gui.rtp_player_use_disk2: FALSE
 
+# Show all matching color filter names in packet details pane and TShark output when multiple color filters match
+# true or false (case-insensitive)
+#gui.packet_list_multi_color_details: FALSE
+
+# Also match disabled coloring rules and list them in the packet details, marked as disabled. Disabled rules never color packets.
+# true or false (case-insensitive)
+#gui.coloring_rules_include_disabled: FALSE
+
 # To prevent sorting by mistake (which can take some time to calculate), it can be disabled
 # true or false (case-insensitive)
 #gui.packet_list_is_sortable: TRUE
@@ -210,110 +214,27 @@
 # true or false (case-insensitive)
 #gui.show_byteview_in_dialog: TRUE
 
+# Show a button at the right end of the main toolbar that switches the appearance mode between System, Light and Dark
+# true or false (case-insensitive)
+#gui.appearance_mode_toolbar_button: FALSE
+
 ####### User Interface: Colors ########
-
-# Color scheme
-# One of: system, light, dark
-# Equivalently, one of: System Default, Light Mode, Dark Mode
-# (case-insensitive).
-#gui.color_scheme: System Default
-
-# Foreground color for an active selected item
-# A six-digit hexadecimal RGB color triplet (e.g. fce94f)
-gui.active_frame.fg: cdd6f4
-
-# Background color for an active selected item
-# A six-digit hexadecimal RGB color triplet (e.g. fce94f)
-gui.active_frame.bg: 45475a
-
-# Color style for an active selected item
-# One of: DEFAULT, FLAT, GRADIENT
-# (case-insensitive).
-gui.active_frame.style: FLAT
-
-# Foreground color for an inactive selected item
-# A six-digit hexadecimal RGB color triplet (e.g. fce94f)
-gui.inactive_frame.fg: a6adc8
-
-# Background color for an inactive selected item
-# A six-digit hexadecimal RGB color triplet (e.g. fce94f)
-gui.inactive_frame.bg: 313244
-
-# Color style for an inactive selected item
-# One of: DEFAULT, FLAT, GRADIENT
-# (case-insensitive).
-gui.inactive_frame.style: FLAT
-
-# Color preferences for a marked frame
-# A six-digit hexadecimal RGB color triplet (e.g. fce94f)
-gui.marked_frame.fg: 1e1e2e
-
-# Color preferences for a marked frame
-# A six-digit hexadecimal RGB color triplet (e.g. fce94f)
-gui.marked_frame.bg: f9e2af
-
-# Color preferences for a ignored frame
-# A six-digit hexadecimal RGB color triplet (e.g. fce94f)
-gui.ignored_frame.fg: 6c7086
-
-# Color preferences for a ignored frame
-# A six-digit hexadecimal RGB color triplet (e.g. fce94f)
-gui.ignored_frame.bg: 181825
-
-# TCP stream window color preference
-# A six-digit hexadecimal RGB color triplet (e.g. fce94f)
-gui.stream.client.fg: f38ba8
-
-# TCP stream window color preference
-# A six-digit hexadecimal RGB color triplet (e.g. fce94f)
-gui.stream.client.bg: 2f2333
-
-# TCP stream window color preference
-# A six-digit hexadecimal RGB color triplet (e.g. fce94f)
-gui.stream.server.fg: 89dceb
-
-# TCP stream window color preference
-# A six-digit hexadecimal RGB color triplet (e.g. fce94f)
-gui.stream.server.bg: 22313a
-
-# Valid color filter foreground
-# A six-digit hexadecimal RGB color triplet (e.g. fce94f)
-#gui.color_filter_fg.valid: ffffff
-
-# Valid color filter background
-# A six-digit hexadecimal RGB color triplet (e.g. fce94f)
-gui.color_filter_bg.valid: a6e3a1
-
-# Invalid color filter foreground
-# A six-digit hexadecimal RGB color triplet (e.g. fce94f)
-#gui.color_filter_fg.invalid: ffffff
-
-# Invalid color filter background
-# A six-digit hexadecimal RGB color triplet (e.g. fce94f)
-gui.color_filter_bg.invalid: f38ba8
-
-# Deprecated color filter foreground
-# A six-digit hexadecimal RGB color triplet (e.g. fce94f)
-#gui.color_filter_fg.deprecated: ffffff
-
-# Deprecated color filter background
-# A six-digit hexadecimal RGB color triplet (e.g. fce94f)
-gui.color_filter_bg.deprecated: f9e2af
 
 ####### User Interface: Columns ########
 
 # Packet list hidden columns
 # List all column indices (1-indexed) to hide in the packet list.
-gui.column.hide: 3,4,5,7,9,11,14,16,17,18,19,20,22,23,24
+gui.column.hide: 4,5,6,8,10,12,13,15,17,18,19,20,21,23,24,25,26,27
 
 # Packet list hidden column formats (deprecated)
 # List all column formats to hide in the packet list. Deprecated in favor of the index-based preference.
-gui.column.hidden: %Aut,%Gt,%Tt,%S,%D,%L,%Cus:e212.mcc || e212.mnc:1:U,%Cus:e164.msisdn:1:U,%Cus:gsm_a.gm.sm.apn || gtpv2.apn:1:U,%Cus:tcap.otid:1:U,%Cus:tcap.dtid:1:U,%Cus:gtpv2.teid || gtp.teid:1:U,%Cus:sccp.calling.digits:1:U,%Cus:sccp.called.digits:1:U,%Cus:diameter.applicationId:1:U
+gui.column.hidden: %Aut,%Gt,%Tt,%S,%D,%L,%Cus:e212.tai.mcc || e212.tai.mnc || e212.rai.mcc || e212.rai.mnc:0:U,%Cus:e212.mcc || e212.mnc:1:U,%Cus:e164.msisdn:1:U,%Cus:gsm_a.gm.sm.apn || gtpv2.apn:1:U,%Cus:tcap.otid:1:U,%Cus:tcap.dtid:1:U,%Cus:gtpv2.teid || gtp.teid:1:U,%Cus:sccp.calling.digits:1:U,%Cus:sccp.called.digits:1:U,%Cus:diameter.applicationId:1:U,%Cus:gsm_sms.tp-oa:0:U,%Cus:gsm_old.localValue:0:U
 
 # Packet list column format
 # Each pair of strings consists of a column title and its format
 gui.column.format: 
 	"No.", "%m",
+	"Tag", "%Tg",
 	"Time (UTC)", "%Yut",
 	"Time of day (UTC)", "%Aut",
 	"Delta", "%Gt",
@@ -412,6 +333,22 @@ gui.show_selected_packet.enabled: TRUE
 # true or false (case-insensitive)
 #gui.packet_list_show_minimap: TRUE
 
+# How to display multiple colors: Equal Stripes (entire row) or Shift Right (configurable primary color percentage)
+# One of: off, scrollbar_only, full_stripes, shift_right
+# Equivalently, one of: Off, Scrollbar Only, Full Stripes, Shift Right
+# (case-insensitive).
+#gui.packet_list_multi_color_mode: Off
+
+# Primary color percentage in Shift Right mode (75, 80, 85, 90, or 95)
+# A decimal number
+#gui.packet_list_multi_color_shift_percent: 85
+
+# Shape of the boundary between color stripes: Vertical, Diagonal (candy-cane), or Bubble (half-moon)
+# One of: vertical, diagonal, bubble
+# Equivalently, one of: Vertical, Diagonal, Bubble
+# (case-insensitive).
+#gui.packet_list_multi_color_separator: Diagonal
+
 ####### Capture ########
 
 # Default capture device
@@ -462,6 +399,16 @@ capture.devices_pmode: ap1(1),en0(1),awdl0(1),utun0(1),utun1(1),utun2(1),utun3(1
 # true or false (case-insensitive)
 #capture.pcap_ng: TRUE
 
+# Compression level for saving and exporting Zstandard captures. Higher levels use more CPU and memory to produce smaller files. Use 1 to 22, or 0 for the library default (3). With Zstandard 1.4.0 or newer, negative levels select fast compression; more negative levels favor speed over compression ratio. Also applies to TShark when rewriting captures with -r and -w.
+# A decimal number
+#capture.zstd_compression_level: 3
+
+# What to record, in pcapng files, of the processes on this host that sent or received each packet. Paths, command lines and user names can be sensitive.
+# One of: NONE, BASIC, FULL
+# Equivalently, one of: Nothing, Process ID and name, Process ID, name, path, command line and user
+# (case-insensitive).
+#capture.process_info: Process ID and name
+
 # Update packet list in real time during capture?
 # true or false (case-insensitive)
 #capture.real_time_update: TRUE
@@ -469,6 +416,10 @@ capture.devices_pmode: ap1(1),en0(1),awdl0(1),utun0(1),utun1(1),utun2(1),utun3(1
 # Capture update interval in ms
 # A decimal number
 #capture.update_interval: 100
+
+# Directory in which to write temporary capture files. Leave empty to use the system default (the TMPDIR environment variable, or /tmp). A directory chosen in the Capture Options dialog is saved here. Overridden by the --temp-dir option.
+# A path to a directory
+#capture.temp_dir: 
 
 # Don't automatically load capture interfaces on startup
 # true or false (case-insensitive)
@@ -482,253 +433,17 @@ capture.devices_pmode: ap1(1),en0(1),awdl0(1),utun0(1),utun1(1),utun2(1),utun3(1
 # true or false (case-insensitive)
 #capture.show_info: FALSE
 
-# Column list
-# List of columns to be displayed in the capture options dialog.
-# Possible values: INTERFACE, LINK, PMODE, SNAPLEN, MONITOR, BUFFER, FILTER
-# 
-#capture.columns: 
-#	"INTERFACE", "LINK",
-#	"PMODE", "SNAPLEN",
-#	"MONITOR", "BUFFER",
-#	"FILTER"
-
 ####### Console ########
 
 # Look for dissectors that left some bytes undecoded (debug)
 # true or false (case-insensitive)
 #console.incomplete_dissectors_check_debug: FALSE
 
-####### Extcap Utilities ########
-
-# Save arguments on start of capture
-# true or false (case-insensitive)
-#extcap.gui_save_on_start: TRUE
-
-# Max bytes in a packet
-# A string
-#extcap.randpkt.maxbytes: 5000
-
-# Number of packets
-# A string
-#extcap.randpkt.count: 1000
-
-# Packet delay (ms)
-# A string
-#extcap.randpkt.delay: 0
-
-# Random type
-# A string
-#extcap.randpkt.randomtype: false
-
-# All random packets
-# A string
-#extcap.randpkt.allrandom: false
-
-# Type of packet
-# A string
-#extcap.randpkt.type: 
-
-# Set the log level
-# A string
-#extcap.randpkt.loglevel: 
-
-# Use a file for logging
-# A string
-#extcap.randpkt.logfile: 
-
-# Remote SSH server address
-# A string
-#extcap.wifidump.remotehost: 
-
-# Remote SSH server port
-# A string
-#extcap.wifidump.remoteport: 
-
-# Remote SSH server username
-# A string
-#extcap.wifidump.remoteusername: 
-
-# Remote SSH server password
-# Password (never stored on disk)
-#extcap.wifidump.remotepassword: 
-
-# Path to SSH private key
-# A string
-#extcap.wifidump.sshkey: 
-
-# SSH key passphrase
-# Password (never stored on disk)
-#extcap.wifidump.sshkeypassphrase: 
-
-# Support SHA-1 keys (deprecated)
-# A string
-#extcap.wifidump.sshsha1: 
-
-# Remote interface
-# A string
-#extcap.wifidump.remoteinterface: auto
-
-# Remote channel
-# A string
-#extcap.wifidump.remotechannelfrequency: 
-
-# Remote channel width
-# A string
-#extcap.wifidump.remotechannelwidth: 
-
-# Remote capture filter
-# A string
-#extcap.wifidump.remotefilter: 
-
-# Frames to capture
-# A string
-#extcap.wifidump.remotecount: 
-
-# Set the log level
-# A string
-#extcap.wifidump.loglevel: 
-
-# Use a file for logging
-# A string
-#extcap.wifidump.logfile: 
-
-# Remote SSH server address
-# A string
-#extcap.ciscodump.remotehost: 
-
-# Remote SSH server port
-# A string
-#extcap.ciscodump.remoteport: 22
-
-# Remote SSH server username
-# A string
-#extcap.ciscodump.remoteusername: joelazar
-
-# Remote SSH server password
-# Password (never stored on disk)
-#extcap.ciscodump.remotepassword: 
-
-# Path to SSH private key
-# A string
-#extcap.ciscodump.sshkey: 
-
-# ProxyCommand
-# A string
-#extcap.ciscodump.proxycommand: 
-
-# Support SHA-1 keys (deprecated)
-# A string
-#extcap.ciscodump.sshsha1: 
-
-# Remote interface
-# A string
-#extcap.ciscodump.remoteinterface: 
-
-# Remote capture filter
-# A string
-#extcap.ciscodump.remotefilter: deny tcp host 192.168.40.190 any eq 22, deny tcp any eq 22 host 192.168.40.190, deny tcp host fe80::1449:f1a7:94b1:f99a any eq 22, deny tcp any eq 22 host fe80::1449:f1a7:94b1:f99a, deny tcp host fdba:61f6:fb94:76e1:1068:db6f:2991:52cf any eq 22, deny tcp any eq 22 host fdba:61f6:fb94:76e1:1068:db6f:2991:52cf, deny tcp host fe80::842f:57ff:fea2:fe64 any eq 22, deny tcp any eq 22 host fe80::842f:57ff:fea2:fe64, deny tcp host 192.168.64.1 any eq 22, deny tcp any eq 22 host 192.168.64.1, deny tcp host fe80::1574:b8a0:cb84:6901 any eq 22, deny tcp any eq 22 host fe80::1574:b8a0:cb84:6901, deny tcp host fe80::fd86:90ed:e3bf:f41b any eq 22, deny tcp any eq 22 host fe80::fd86:90ed:e3bf:f41b, deny tcp host fe80::aac0:2571:d0c5:1a7c any eq 22, deny tcp any eq 22 host fe80::aac0:2571:d0c5:1a7c, deny tcp host fe80::3f6f:bd81:86bb:164c any eq 22, deny tcp any eq 22 host fe80::3f6f:bd81:86bb:164c, deny tcp host 10.2.0.2 any eq 22, deny tcp any eq 22 host 10.2.0.2, deny tcp host fe80::4cbe:2aff:fea0:9c4a any eq 22, deny tcp any eq 22 host fe80::4cbe:2aff:fea0:9c4a, deny tcp host fe80::ce81:b1c:bd2c:69e any eq 22, deny tcp any eq 22 host fe80::ce81:b1c:bd2c:69e, deny tcp host fe80::60ba:5f58:1eb5:7282 any eq 22, deny tcp any eq 22 host fe80::60ba:5f58:1eb5:7282, deny tcp host fe80::9918:8068:7c0c:e041 any eq 22, deny tcp any eq 22 host fe80::9918:8068:7c0c:e041, deny tcp host fe80::7f04:c8d8:6734:bb85 any eq 22, deny tcp any eq 22 host fe80::7f04:c8d8:6734:bb85, deny tcp host fe80::6059:8eff:fec1:4cd1 any eq 22, deny tcp any eq 22 host fe80::6059:8eff:fec1:4cd1, deny tcp host fe80::6059:8eff:fec1:4cd1 any eq 22, deny tcp any eq 22 host fe80::6059:8eff:fec1:4cd1, deny tcp host 192.168.40.131 any eq 22, deny tcp any eq 22 host 192.168.40.131, deny tcp host fe80::c61:ee0:f50c:947e any eq 22, deny tcp any eq 22 host fe80::c61:ee0:f50c:947e, deny tcp host fe80::1 any eq 22, deny tcp any eq 22 host fe80::1, permit ip any any
-
-# Packets to capture
-# A string
-#extcap.ciscodump.remotecount: 
-
-# Set the log level
-# A string
-#extcap.ciscodump.loglevel: 
-
-# Use a file for logging
-# A string
-#extcap.ciscodump.logfile: 
-
-# Listen port
-# A string
-#extcap.udpdump.port: 5555
-
-# Payload type
-# A string
-#extcap.udpdump.payload: data
-
-# Set the log level
-# A string
-#extcap.udpdump.loglevel: 
-
-# Use a file for logging
-# A string
-#extcap.udpdump.logfile: 
-
-# Remote SSH server address
-# A string
-#extcap.sshdump.remotehost: 
-
-# Remote SSH server port
-# A string
-#extcap.sshdump.remoteport: 22
-
-# Remote SSH server username
-# A string
-#extcap.sshdump.remoteusername: 
-
-# Remote SSH server password
-# Password (never stored on disk)
-#extcap.sshdump.remotepassword: 
-
-# Path to SSH private key
-# A string
-#extcap.sshdump.sshkey: 
-
-# SSH key passphrase
-# Password (never stored on disk)
-#extcap.sshdump.sshkeypassphrase: 
-
-# ProxyCommand
-# A string
-#extcap.sshdump.proxycommand: 
-
-# Support SHA-1 keys (deprecated)
-# A string
-#extcap.sshdump.sshsha1: 
-
-# Remote interface
-# A string
-#extcap.sshdump.remoteinterface: 
-
-# Remote capture command selection
-# A string
-#extcap.sshdump.remotecapturecommandselect: 
-
-# Remote capture command
-# A string
-#extcap.sshdump.remotecapturecommand: 
-
-# Gain capture privilege on the remote machine
-# A string
-#extcap.sshdump.remotepriv: 
-
-# Privileged user name for sudo or doas
-# A string
-#extcap.sshdump.remoteprivuser: 
-
-# No promiscuous mode
-# A string
-#extcap.sshdump.remotenoprom: 
-
-# Remote capture filter
-# A string
-#extcap.sshdump.remotefilter: not ((host 192.168.40.190 or host fe80::1449:f1a7:94b1:f99a or host fdba:61f6:fb94:76e1:1068:db6f:2991:52cf or host fe80::842f:57ff:fea2:fe64 or host 192.168.64.1 or host fe80::1574:b8a0:cb84:6901 or host fe80::fd86:90ed:e3bf:f41b or host fe80::aac0:2571:d0c5:1a7c or host fe80::3f6f:bd81:86bb:164c or host 10.2.0.2 or host fe80::4cbe:2aff:fea0:9c4a or host fe80::ce81:b1c:bd2c:69e or host fe80::60ba:5f58:1eb5:7282 or host fe80::9918:8068:7c0c:e041 or host fe80::7f04:c8d8:6734:bb85 or host fe80::6059:8eff:fec1:4cd1 or host fe80::6059:8eff:fec1:4cd1 or host 192.168.40.131 or host fe80::c61:ee0:f50c:947e or host fe80::1) and port 22)
-
-# Packets to capture
-# A string
-#extcap.sshdump.remotecount: 0
-
-# Set the log level
-# A string
-#extcap.sshdump.loglevel: 
-
-# Use a file for logging
-# A string
-#extcap.sshdump.logfile: 
-
 ####### Name Resolution ########
+
+# Use the entries of the hosts, subnets, subnetsipv6, ethers, manuf, services, ipxnets, vlans, ss7pcs, tacs and enterprises files of the parent profiles up to the Default profile, after the entries of this profile's own files. When off, only this profile's own files and the global files are read.
+# true or false (case-insensitive)
+#nameres.include_parent: TRUE
 
 # Resolve Ethernet MAC addresses to host names from the preferences or system's Ethers file, or to a manufacturer based name.
 # true or false (case-insensitive)
@@ -738,7 +453,7 @@ capture.devices_pmode: ap1(1),en0(1),awdl0(1),utun0(1),utun1(1),utun2(1),utun3(1
 # true or false (case-insensitive)
 #nameres.transport_name: FALSE
 
-# Resolve IPv4, IPv6, and IPX addresses into host names. The next set of check boxes determines how name resolution should be performed. If no other options are checked name resolution is made from Wireshark's host file and capture file name resolution blocks.
+# Resolve IPv4, IPv6, and IPX addresses into host names. The next set of check boxes determines how name resolution should be performed. If no other options are checked name resolution is made from Wireshark's host, subnets or subnetsipv6 file and capture file name resolution blocks.
 # true or false (case-insensitive)
 #nameres.network_name: FALSE
 
@@ -769,6 +484,10 @@ capture.devices_pmode: ap1(1),en0(1),awdl0(1),utun0(1),utun1(1),utun2(1),utun3(1
 # Resolve SS7 Point Codes to node names from the profiles "ss7pcs" file. Format of the file is: "Network_Indicator<Dash>PC_Decimal<Tab>Name". One line per Point Code, e.g.: 2-1234 MyPointCode1
 # true or false (case-insensitive)
 #nameres.ss7_pc_name: FALSE
+
+# Resolve TAC to area names from the preferences "tacs" file. Format of the file is: "TAC(decimal)<Tab/space>Name". One line per TAC (16-bit LTE/EPS or 24-bit 5GS decimal value), e.g.: 30123 City1
+# true or false (case-insensitive)
+#nameres.tac_name: FALSE
 
 # Resolve Object IDs to object names from the MIB and PIB modules defined below. You must restart Wireshark for this change to take effect
 # true or false (case-insensitive)
@@ -1145,6 +864,14 @@ capture.devices_pmode: ap1(1),en0(1),awdl0(1),utun0(1),utun1(1),utun2(1),utun3(1
 # (case-insensitive).
 #acn.dmx_display_line_format: 20 per line
 
+# Add wrapped SDT data to the root tree
+# true or false (case-insensitive)
+#acn.sdt_use_root_tree_for_wrap: FALSE
+
+# Add wrapped DMP data to the root tree
+# true or false (case-insensitive)
+#acn.sdt_use_root_tree_for_dmp: FALSE
+
 # Server Port
 # A decimal number
 #adb_cs.server_port: 5037
@@ -1285,161 +1012,211 @@ capture.devices_pmode: ap1(1),en0(1),awdl0(1),utun0(1),utun1(1),utun2(1),utun3(1
 # true or false (case-insensitive)
 #asam-cmp.use_old_canid_11bit_format: FALSE
 
-# Select the CAT001 version
-# One of: I001, I001_v1_4, I001_v1_3, I001_v1_2
-# Equivalently, one of: Version 1.4 (latest), Version 1.4, Version 1.3, Version 1.2
+# No description
+# One of: cat_1_ed_1_2, cat_1_ed_1_3, cat_1_ed_1_4
+# Equivalently, one of: edition_1_2, edition_1_3, edition_1_4
 # (case-insensitive).
-#asterix.i001_version: Version 1.4 (latest)
+#asterix.cat_1: edition_1_4
 
-# Select the CAT002 version
-# One of: I002, I002_v1_2, I002_v1_1, I002_v1_0
-# Equivalently, one of: Version 1.2 (latest), Version 1.2, Version 1.1, Version 1.0
+# No description
+# One of: probe, plot, track
 # (case-insensitive).
-#asterix.i002_version: Version 1.2 (latest)
+#asterix.1_1_2: probe
 
-# Select the CAT004 version
-# One of: I004, I004_v1_12
-# Equivalently, one of: Version 1.12 (latest), Version 1.12
+# No description
+# One of: probe, plot, track
 # (case-insensitive).
-#asterix.i004_version: Version 1.12 (latest)
+#asterix.1_1_3: probe
 
-# Select the CAT008 version
-# One of: I008, I008_v1_3, I008_v1_2
-# Equivalently, one of: Version 1.3 (latest), Version 1.3, Version 1.2
+# No description
+# One of: probe, plot, track
 # (case-insensitive).
-#asterix.i008_version: Version 1.3 (latest)
+#asterix.1_1_4: probe
 
-# Select the CAT009 version
-# One of: I009, I009_v2_1
-# Equivalently, one of: Version 2.1 (latest), Version 2.1
+# No description
+# One of: cat_2_ed_1_0, cat_2_ed_1_1, cat_2_ed_1_2
+# Equivalently, one of: edition_1_0, edition_1_1, edition_1_2
 # (case-insensitive).
-#asterix.i009_version: Version 2.1 (latest)
+#asterix.cat_2: edition_1_2
 
-# Select the CAT010 version
-# One of: I010, I010_v1_1
-# Equivalently, one of: Version 1.1 (latest), Version 1.1
+# No description
+# One of: cat_4_ed_1_12, cat_4_ed_1_13
+# Equivalently, one of: edition_1_12, edition_1_13
 # (case-insensitive).
-#asterix.i010_version: Version 1.1 (latest)
+#asterix.cat_4: edition_1_13
 
-# Select the CAT011 version
-# One of: I011, I011_v1_3, I011_v1_2
-# Equivalently, one of: Version 1.3 (latest), Version 1.3, Version 1.2
+# No description
+# One of: cat_7_ed_1_12
+# Equivalently, one of: edition_1_12
 # (case-insensitive).
-#asterix.i011_version: Version 1.3 (latest)
+#asterix.cat_7: edition_1_12
 
-# Select the CAT015 version
-# One of: I015, I015_v1_2, I015_v1_1, I015_v1_0
-# Equivalently, one of: Version 1.2 (latest), Version 1.2, Version 1.1, Version 1.0
+# No description
+# One of: probe, downlink, uplink
 # (case-insensitive).
-#asterix.i015_version: Version 1.2 (latest)
+#asterix.7_1_12: probe
 
-# Select the CAT016 version
-# One of: I016, I016_v1_0
-# Equivalently, one of: Version 1.0 (latest), Version 1.0
+# No description
+# One of: cat_8_ed_1_2, cat_8_ed_1_3
+# Equivalently, one of: edition_1_2, edition_1_3
 # (case-insensitive).
-#asterix.i016_version: Version 1.0 (latest)
+#asterix.cat_8: edition_1_3
 
-# Select the CAT017 version
-# One of: I017, I017_v1_3
-# Equivalently, one of: Version 1.3 (latest), Version 1.3
+# No description
+# One of: cat_9_ed_2_1
+# Equivalently, one of: edition_2_1
 # (case-insensitive).
-#asterix.i017_version: Version 1.3 (latest)
+#asterix.cat_9: edition_2_1
 
-# Select the CAT018 version
-# One of: I018, I018_v1_8, I018_v1_7
-# Equivalently, one of: Version 1.8 (latest), Version 1.8, Version 1.7
+# No description
+# One of: cat_10_ed_1_1
+# Equivalently, one of: edition_1_1
 # (case-insensitive).
-#asterix.i018_version: Version 1.8 (latest)
+#asterix.cat_10: edition_1_1
 
-# Select the CAT019 version
-# One of: I019, I019_v1_3
-# Equivalently, one of: Version 1.3 (latest), Version 1.3
+# No description
+# One of: cat_11_ed_1_2, cat_11_ed_1_3
+# Equivalently, one of: edition_1_2, edition_1_3
 # (case-insensitive).
-#asterix.i019_version: Version 1.3 (latest)
+#asterix.cat_11: edition_1_3
 
-# Select the CAT020 version
-# One of: I020, I020_v1_11, I020_v1_10, I020_v1_9
-# Equivalently, one of: Version 1.11 (latest), Version 1.11, Version 1.10, Version 1.9
+# No description
+# One of: cat_15_ed_1_0, cat_15_ed_1_1, cat_15_ed_1_2
+# Equivalently, one of: edition_1_0, edition_1_1, edition_1_2
 # (case-insensitive).
-#asterix.i020_version: Version 1.11 (latest)
+#asterix.cat_15: edition_1_2
 
-# Select the CAT021 version
-# One of: I021, I021_v2_7, I021_v2_6, I021_v2_5, I021_v2_4, I021_v2_3, I021_v2_2, I021_v0_26, I021_v0_25, I021_v0_24, I021_v0_23
-# Equivalently, one of: Version 2.7 (latest), Version 2.7, Version 2.6, Version 2.5, Version 2.4, Version 2.3, Version 2.2, Version 0.26, Version 0.25, Version 0.24, Version 0.23
+# No description
+# One of: cat_16_ed_1_0
+# Equivalently, one of: edition_1_0
 # (case-insensitive).
-#asterix.i021_version: Version 2.7 (latest)
+#asterix.cat_16: edition_1_0
 
-# Select the CAT023 version
-# One of: I023, I023_v1_3, I023_v1_2
-# Equivalently, one of: Version 1.3 (latest), Version 1.3, Version 1.2
+# No description
+# One of: cat_17_ed_1_3
+# Equivalently, one of: edition_1_3
 # (case-insensitive).
-#asterix.i023_version: Version 1.3 (latest)
+#asterix.cat_17: edition_1_3
 
-# Select the CAT025 version
-# One of: I025, I025_v1_5
-# Equivalently, one of: Version 1.5 (latest), Version 1.5
+# No description
+# One of: cat_18_ed_1_7, cat_18_ed_1_8
+# Equivalently, one of: edition_1_7, edition_1_8
 # (case-insensitive).
-#asterix.i025_version: Version 1.5 (latest)
+#asterix.cat_18: edition_1_8
 
-# Select the CAT032 version
-# One of: I032, I032_v1_2, I032_v1_1
-# Equivalently, one of: Version 1.2 (latest), Version 1.2, Version 1.1
+# No description
+# One of: cat_19_ed_1_3
+# Equivalently, one of: edition_1_3
 # (case-insensitive).
-#asterix.i032_version: Version 1.2 (latest)
+#asterix.cat_19: edition_1_3
 
-# Select the CAT034 version
-# One of: I034, I034_v1_29, I034_v1_28, I034_v1_27
-# Equivalently, one of: Version 1.29 (latest), Version 1.29, Version 1.28, Version 1.27
+# No description
+# One of: cat_20_ed_1_9, cat_20_ed_1_10, cat_20_ed_1_11
+# Equivalently, one of: edition_1_9, edition_1_10, edition_1_11
 # (case-insensitive).
-#asterix.i034_version: Version 1.29 (latest)
+#asterix.cat_20: edition_1_11
 
-# Select the CAT048 version
-# One of: I048, I048_v1_32, I048_v1_31, I048_v1_30, I048_v1_29, I048_v1_28, I048_v1_27
-# Equivalently, one of: Version 1.32 (latest), Version 1.32, Version 1.31, Version 1.30, Version 1.29, Version 1.28, Version 1.27
+# No description
+# One of: cat_21_ed_0_23, cat_21_ed_0_24, cat_21_ed_0_25, cat_21_ed_0_26, cat_21_ed_2_1, cat_21_ed_2_2, cat_21_ed_2_3, cat_21_ed_2_4, cat_21_ed_2_5, cat_21_ed_2_6, cat_21_ed_2_7
+# Equivalently, one of: edition_0_23, edition_0_24, edition_0_25, edition_0_26, edition_2_1, edition_2_2, edition_2_3, edition_2_4, edition_2_5, edition_2_6, edition_2_7
 # (case-insensitive).
-#asterix.i048_version: Version 1.32 (latest)
+#asterix.cat_21: edition_2_7
 
-# Select the CAT062 version
-# One of: I062, I062_v1_21, I062_v1_20, I062_v1_19, I062_v1_18, I062_v1_17, I062_v1_16
-# Equivalently, one of: Version 1.21 (latest), Version 1.21, Version 1.20, Version 1.19, Version 1.18, Version 1.17, Version 1.16
+# No description
+# One of: cat_21_ed_1_4, cat_21_ed_1_5
+# Equivalently, one of: edition_1_4, edition_1_5
 # (case-insensitive).
-#asterix.i062_version: Version 1.21 (latest)
+#asterix.cat_21_re: edition_1_5
 
-# Select the CAT063 version
-# One of: I063, I063_v1_7, I063_v1_6
-# Equivalently, one of: Version 1.7 (latest), Version 1.7, Version 1.6
+# No description
+# One of: cat_23_ed_1_2, cat_23_ed_1_3
+# Equivalently, one of: edition_1_2, edition_1_3
 # (case-insensitive).
-#asterix.i063_version: Version 1.7 (latest)
+#asterix.cat_23: edition_1_3
 
-# Select the CAT065 version
-# One of: I065, I065_v1_6, I065_v1_5, I065_v1_4
-# Equivalently, one of: Version 1.6 (latest), Version 1.6, Version 1.5, Version 1.4
+# No description
+# One of: cat_25_ed_1_5, cat_25_ed_1_6
+# Equivalently, one of: edition_1_5, edition_1_6
 # (case-insensitive).
-#asterix.i065_version: Version 1.6 (latest)
+#asterix.cat_25: edition_1_6
 
-# Select the CAT150 version
-# One of: I150, I150_v3_0
-# Equivalently, one of: Version 3.0 (latest), Version 3.0
+# No description
+# One of: cat_32_ed_1_1, cat_32_ed_1_2
+# Equivalently, one of: edition_1_1, edition_1_2
 # (case-insensitive).
-#asterix.i150_version: Version 3.0 (latest)
+#asterix.cat_32: edition_1_2
 
-# Select the CAT205 version
-# One of: I205, I205_v1_0
-# Equivalently, one of: Version 1.0 (latest), Version 1.0
+# No description
+# One of: cat_34_ed_1_27, cat_34_ed_1_28, cat_34_ed_1_29
+# Equivalently, one of: edition_1_27, edition_1_28, edition_1_29
 # (case-insensitive).
-#asterix.i205_version: Version 1.0 (latest)
+#asterix.cat_34: edition_1_29
 
-# Select the CAT240 version
-# One of: I240, I240_v1_3
-# Equivalently, one of: Version 1.3 (latest), Version 1.3
+# No description
+# One of: cat_48_ed_1_27, cat_48_ed_1_28, cat_48_ed_1_29, cat_48_ed_1_30, cat_48_ed_1_31, cat_48_ed_1_32
+# Equivalently, one of: edition_1_27, edition_1_28, edition_1_29, edition_1_30, edition_1_31, edition_1_32
 # (case-insensitive).
-#asterix.i240_version: Version 1.3 (latest)
+#asterix.cat_48: edition_1_32
 
-# Select the CAT247 version
-# One of: I247, I247_v1_3, I247_v1_2
-# Equivalently, one of: Version 1.3 (latest), Version 1.3, Version 1.2
+# No description
+# One of: cat_48_ed_1_11, cat_48_ed_1_12, cat_48_ed_1_13
+# Equivalently, one of: edition_1_11, edition_1_12, edition_1_13
 # (case-insensitive).
-#asterix.i247_version: Version 1.3 (latest)
+#asterix.cat_48_re: edition_1_13
+
+# No description
+# One of: cat_62_ed_1_16, cat_62_ed_1_17, cat_62_ed_1_18, cat_62_ed_1_19, cat_62_ed_1_20, cat_62_ed_1_21
+# Equivalently, one of: edition_1_16, edition_1_17, edition_1_18, edition_1_19, edition_1_20, edition_1_21
+# (case-insensitive).
+#asterix.cat_62: edition_1_21
+
+# No description
+# One of: cat_62_ed_1_2, cat_62_ed_1_3
+# Equivalently, one of: edition_1_2, edition_1_3
+# (case-insensitive).
+#asterix.cat_62_re: edition_1_3
+
+# No description
+# One of: cat_63_ed_1_6, cat_63_ed_1_7
+# Equivalently, one of: edition_1_6, edition_1_7
+# (case-insensitive).
+#asterix.cat_63: edition_1_7
+
+# No description
+# One of: cat_65_ed_1_4, cat_65_ed_1_5, cat_65_ed_1_6
+# Equivalently, one of: edition_1_4, edition_1_5, edition_1_6
+# (case-insensitive).
+#asterix.cat_65: edition_1_6
+
+# No description
+# One of: cat_150_ed_3_0
+# Equivalently, one of: edition_3_0
+# (case-insensitive).
+#asterix.cat_150: edition_3_0
+
+# No description
+# One of: cat_205_ed_1_0
+# Equivalently, one of: edition_1_0
+# (case-insensitive).
+#asterix.cat_205: edition_1_0
+
+# No description
+# One of: cat_240_ed_1_3
+# Equivalently, one of: edition_1_3
+# (case-insensitive).
+#asterix.cat_240: edition_1_3
+
+# No description
+# One of: cat_247_ed_1_2, cat_247_ed_1_3
+# Equivalently, one of: edition_1_2, edition_1_3
+# (case-insensitive).
+#asterix.cat_247: edition_1_3
+
+# Interpretations depth for categories with multiple possible UAPs
+# One of: interpretations_depth_10, interpretations_depth_15, interpretations_depth_20, interpretations_depth_25, interpretations_depth_30
+# Equivalently, one of: depth 10, depth 15, depth 20, depth 25, depth 30
+# (case-insensitive).
+#asterix.interpretations_depth: depth 15
 
 # Force treat packets as DTE (PC) or DCE (Modem) role
 # One of: off, dte, dce
@@ -1541,6 +1318,10 @@ capture.devices_pmode: ap1(1),en0(1),awdl0(1),utun0(1),utun1(1),utun2(1),utun3(1
 # true or false (case-insensitive)
 #bgp.desegment: TRUE
 
+# Whether the BGP dissector should allow packets with a length exceeding 4096 octets.
+# true or false (case-insensitive)
+#bgp.ext_msg: TRUE
+
 # BGP dissector detect the length of the AS number in AS_PATH attributes automatically or manually (NOTE: Automatic detection is not 100% accurate)
 # One of: auto-detect, 2, 4
 # Equivalently, one of: Auto-detect, 2 octet, 4 octet
@@ -1550,6 +1331,22 @@ capture.devices_pmode: ap1(1),en0(1),awdl0(1),utun0(1),utun1(1),utun2(1),utun3(1
 # If enabled, 4-byte signed price fields are divided by 10000 and shown as doubles.
 # true or false (case-insensitive)
 #bist_ouch.show_decimal_price: FALSE
+
+# If enabled, maintains capture-lifetime order groups and event indices across streams.
+# true or false (case-insensitive)
+#bist_ouch.enable_orderbook_tracking: FALSE
+
+# If enabled, appends the per-order message index (OrderIndex#) in the Info column.
+# true or false (case-insensitive)
+#bist_ouch.show_order_index_in_info: FALSE
+
+# If enabled, appends the capture-wide absolute OUCH index (Global#) after other counters.
+# true or false (case-insensitive)
+#bist_ouch.show_global_index_in_info: FALSE
+
+# If enabled, appends the capture-wide group ordinal (OrderChainID#) to the Info column.
+# true or false (case-insensitive)
+#bist_ouch.show_group_id_in_info: FALSE
 
 # If enabled, 4‑byte price fields are divided by 10000 and shown as doubles.
 # true or false (case-insensitive)
@@ -1715,10 +1512,6 @@ capture.devices_pmode: ap1(1),en0(1),awdl0(1),utun0(1),utun1(1),utun2(1),utun3(1
 # A string denoting an positive integer range (e.g., "1-20,30-40")
 #camel.tcap.ssn: 146
 
-# Statistics for Response Time
-# true or false (case-insensitive)
-#camel.persistentsrt: FALSE
-
 # Whether the CAN ID/flags field should be byte-swapped in CAN classic and CAN FD packets
 # true or false (case-insensitive)
 #can.byte_swap: FALSE
@@ -1751,9 +1544,19 @@ capture.devices_pmode: ap1(1),en0(1),awdl0(1),utun0(1),utun1(1),utun2(1),utun3(1
 # true or false (case-insensitive)
 #cattp.checksum: TRUE
 
-# If enabled, a heuristic dissection of byte strings as embedded CBOR/sequence is performed.
+# If enabled, a heuristic dissection of byte string contents is performed.
 # true or false (case-insensitive)
 #cbor.dissect_embeded_bstr: FALSE
+
+# If enabled, a field is added to the topmost CBOR tree to display the data in CBOR extended diagnostic notation (EDN) text.
+# One of: none, top, all
+# Equivalently, one of: Disabled, Only for the top item, For all items recursively
+# (case-insensitive).
+#cbor.display_diagnostic: Disabled
+
+# If enabled, a diagnostic display of byte string values which contain only UTF-8 text will be displayed as text without a quote prefix.
+# true or false (case-insensitive)
+#cbor.diagnostic_bstr_text: TRUE
 
 # Specify how the dissector should handle the CCSDS checkword
 # One of: hdr, no, yes
@@ -1850,6 +1653,10 @@ capture.devices_pmode: ap1(1),en0(1),awdl0(1),utun0(1),utun1(1),utun2(1),utun3(1
 # Decode this TCP port's traffic as TCP-transport-style CMP-over-HTTP. Set to "0" to disable. Use this if the Content-Type is not set correctly.
 # A decimal number
 #cmp.tcp_style_http_alternate_port: 0
+
+# UDP port for non-standard CoAP-EAP deployments (0 = disabled). When set, the dissector registers on this UDP port and delegates to the native CoAP dissector for initial parsing.
+# A decimal number
+#coap_eap.udp_port: 0
 
 # Whether to base64-encode the Community ID hash value
 # true or false (case-insensitive)
@@ -1990,12 +1797,6 @@ capture.devices_pmode: ap1(1),en0(1),awdl0(1),utun0(1),utun1(1),utun2(1),utun3(1
 # Equivalently, one of: Automatic, Type 1: 40 bits, Type 2: 80 bits
 # (case-insensitive).
 #dect_nr.phf_type: Automatic
-
-# Automatic will use heuristics to determine payload.
-# One of: auto, binary, ipv6
-# Equivalently, one of: Automatic, Binary (data), IPv6
-# (case-insensitive).
-#dect_nr.dlc_data_type: Automatic
 
 # Always handle MAC PDUs as decrypted
 # true or false (case-insensitive)
@@ -2546,6 +2347,10 @@ diameter.session_imsi: TRUE
 # true or false (case-insensitive)
 #file-pcapng.dissect_next_layer: FALSE
 
+# Display additional information for each block
+# true or false (case-insensitive)
+#file-pcapng.additional_block_info: FALSE
+
 # Whether the FIX dissector should reassemble messages spanning multiple TCP segments. To use this option, you must also enable "Allow subdissectors to reassemble TCP streams" in the TCP protocol settings.
 # true or false (case-insensitive)
 #fix.desegment: TRUE
@@ -2723,6 +2528,12 @@ diameter.session_imsi: TRUE
 # Whether to decode NRI in TLLI. NRI is not used if length is zero
 # A decimal number
 #gsm_a.rr.nri_length: 0
+
+# Remote SIM Provisioning specification used for ES10 messages redefined in SGP.32. Automatic uses the ISD-R SELECT response, or the ES10 messages seen.
+# One of: auto, sgp22, sgp32
+# Equivalently, one of: Automatic, SGP.22, SGP.32
+# (case-insensitive).
+#gsm_sim.rsp_type: Automatic
 
 # Whether the dissector should reassemble SMS spanning multiple packets
 # true or false (case-insensitive)
@@ -2939,6 +2750,14 @@ gtp.track_gtp_session: TRUE
 # true or false (case-insensitive)
 #http2.3gpp_session: FALSE
 
+# Whether to uncompress entity bodies that are compressed using "Content-Encoding: "
+# true or false (case-insensitive)
+#http2.decompress_body: TRUE
+
+# Whether to decompress entity bodies that are compressed using "Content-Encoding: "
+# true or false (case-insensitive)
+#http3.decompress_body: TRUE
+
 # The UDP port for RROCE messages (default 4791)
 # A decimal number
 #infiniband.rroce.port: 4791
@@ -2963,7 +2782,7 @@ gtp.track_gtp_session: TRUE
 # true or false (case-insensitive)
 #icmp.favor_icmp_mpls: FALSE
 
-# Rather then interpreting ICMP echo data as timestamp always treat is as raw data
+# Rather than interpreting ICMP echo data as timestamp, always treat is as raw data
 # true or false (case-insensitive)
 #icmp.never_timestamp: FALSE
 
@@ -3466,7 +3285,11 @@ json.compact_form: TRUE
 # true or false (case-insensitive)
 #json.raw_form: FALSE
 
-# Determine whether to hide the tree of original form or root item of compact or raw form based on the enabled status of compact_form and raw_form preferences.
+# Display JSON with dictionary-driven field parsing
+# true or false (case-insensitive)
+#json.plus_form: FALSE
+
+# Determine whether to hide the tree of original form or root item of compact, raw, or JSON+ form based on the enabled status of compact_form, raw_form, and plus_form preferences.
 # true or false (case-insensitive)
 #json.auto_hide: FALSE
 
@@ -3481,6 +3304,14 @@ json.compact_form: TRUE
 # Replace character escapes with the escaped literal value
 # true or false (case-insensitive)
 #json.unescape_strings: FALSE
+
+# Whether the JSON+ dissector should reassemble messages spanning multiple TCP segments. To use this option, you must also enable "Allow subdissectors to reassemble TCP streams" in the TCP protocol settings.
+# true or false (case-insensitive)
+#json.plus_desegment: TRUE
+
+# Check to run the external parser defined in the dictionary for the duration that wireshark is open.
+# true or false (case-insensitive)
+#json.plus_run_external_parsers: FALSE
 
 # Enable to have correctly typed MIME media dissected as JXTA Messages.
 # true or false (case-insensitive)
@@ -3778,9 +3609,15 @@ json.compact_form: TRUE
 # (case-insensitive).
 #mac-nr.lcid_to_drb_mapping_source: From static table
 
+# Can show PHY, MAC or RLC layer info in Info column
+# One of: show-phy, show-mac, show-rlc
+# Equivalently, one of: PHY Info, MAC Info, RLC Info
+# (case-insensitive).
+#mac-nr.layer_to_show: RLC Info
+
 # Also attempt to use EAPOL-MKA Distributed SAKs to decode MACsec packets.
 # true or false (case-insensitive)
-#macsec.mka: FALSE
+#macsec.mka: TRUE
 
 # The name of the file containing the mate module's configuration
 # A path to a file
@@ -3942,6 +3779,10 @@ json.compact_form: TRUE
 # Whether the Monero dissector should desegment all messages spanning multiple TCP segments
 # true or false (case-insensitive)
 #monero.desegment: TRUE
+
+# Whether the MoQ-Lite dissector should reassemble messages spanning multiple QUIC STREAM frames
+# true or false (case-insensitive)
+#moql.desegment: TRUE
 
 # Whether the section dissector should verify the CRC or checksum
 # true or false (case-insensitive)
@@ -4315,9 +4156,17 @@ mtp3.addr_format: Decimal
 # true or false (case-insensitive)
 #netbios.defragment: TRUE
 
+# Whether the NetPerfMeter dissector should reassemble messages spanning multiple TCP segments.To use this option, you must also enable "Allow subdissectors to reassemble TCP streams" in the TCP protocol settings.
+# true or false (case-insensitive)
+#netperfmeter.desegment: TRUE
+
 # Whether the Netsync dissector should reassemble messages spanning multiple TCP segments. To use this option, you must also enable "Allow subdissectors to reassemble TCP streams" in the TCP protocol settings.
 # true or false (case-insensitive)
 #netsync.desegment_netsync_messages: TRUE
+
+# Place ip and eth sections inside appropriate TLV's (payload and hw header respectively). If false, then place on top level
+# true or false (case-insensitive)
+#nflog.eth_ip_layout_inside: TRUE
 
 # Whether the dissector should snoop the FH to filename mappings by looking inside certain packets
 # true or false (case-insensitive)
@@ -4379,10 +4228,6 @@ mtp3.addr_format: Decimal
 # true or false (case-insensitive)
 #nr-rrc.reassemble_dcch_segments: FALSE
 
-# Cleartext NT Password (used to decrypt payloads, supports only ASCII passwords)
-# A string
-#ntlmssp.nt_password: 
-
 # Whether to extract client-to-server and server-to-client keys for crypto-processing.
 # true or false (case-insensitive)
 #nts-ke.extract_keys: TRUE
@@ -4394,6 +4239,10 @@ mtp3.addr_format: Decimal
 # Range of NVMe Subsystem ports(default 4420)
 # A string denoting an positive integer range (e.g., "1-20,30-40")
 #nvme-rdma.subsystem_ports: 4420
+
+# Whether to compute the CRC-32C over each NVMe-MI message and verify it against the Message Integrity Check (MIC)
+# true or false (case-insensitive)
+#nvme-mi.check_mic: TRUE
 
 # Range of NVMe Subsystem ports(default 4420,8009)
 # A string denoting an positive integer range (e.g., "1-20,30-40")
@@ -4439,6 +4288,10 @@ mtp3.addr_format: Decimal
 # (case-insensitive).
 #oran_fh_cus.oran.ud_comp_hdr_up: Attempt Heuristic
 
+# When set, override udCompHdr from UL C-Plane with compression method and width configured here
+# true or false (case-insensitive)
+#oran_fh_cus.oran.ignore_cplane_ul_udcomphdr: FALSE
+
 # Maximum number of microseconds allowed for UL slot transmission before expert warning (zero to disable).  N.B. timing relative to first frame seen for same symbol
 # A decimal number
 #oran_fh_cus.oran.ul_slot_us_limit: 0
@@ -4469,11 +4322,7 @@ mtp3.addr_format: Decimal
 # (case-insensitive).
 #oran_fh_cus.oran.ud_comp_sinr: Block Floating Point Compression
 
-# Used in decoding of section extension type 11 (Flexible BF weights)
-# A decimal number
-#oran_fh_cus.oran.num_weights_per_bundle: 32
-
-# Number of BF Antennas (used for C section type 6)
+# Number of array elements that BF weights will be provided for
 # A decimal number
 #oran_fh_cus.oran.num_bf_antennas: 32
 
@@ -4499,6 +4348,14 @@ mtp3.addr_format: Decimal
 # true or false (case-insensitive)
 #oran_fh_cus.oran.unscaled_iq: FALSE
 
+# No description
+# true or false (case-insensitive)
+#oran_fh_cus.oran.attempt_reassembly: TRUE
+
+# No description
+# true or false (case-insensitive)
+#oran_fh_cus.oran.link_planes: TRUE
+
 # Whether the dissector should put the internal OER data in the tree or if it should hide it
 # true or false (case-insensitive)
 #oer.display_internal_oer_fields: FALSE
@@ -4523,6 +4380,20 @@ mtp3.addr_format: Decimal
 # true or false (case-insensitive)
 #opa.mad.reassemble_rmpp: TRUE
 
+# OPC UA PubSub Ethertype (in Hex)
+# A hexadecimal number
+#opcua_pubsub.ethertype: 0xb62c
+
+# OPC UA PubSub LLC DSAP Address (in Hex)
+# A hexadecimal number
+#opcua_pubsub.llc.dsap: 0
+
+# OPC UA PubSub Security Policy
+# One of: none, aes128-ctr, aes256-ctr
+# Equivalently, one of: None, AES128-CTR, AES256-CTR
+# (case-insensitive).
+#opcua_pubsub.security_policy: None
+
 # Redirect OPC UA Secure Conversion session keys to the file specified to enable decryption.
 # A path to a file
 #opcua.debug_file: 
@@ -4532,6 +4403,14 @@ mtp3.addr_format: Decimal
 # Equivalently, one of: Unsigned, 20 Bytes, 32 Bytes
 # (case-insensitive).
 #opcua.signature_length: Unsigned
+
+# UANodeSet XML file with custom datatypes. Used to decode ExtensionObjects of these types in OPC UA client/server and PubSub messages.
+# A path to a file
+#opcua.information_model: 
+
+# Added to every namespace index of the information model file to get the index in the packets. Example: the file defines its types in ns=1, the server has that namespace at index 3: offset 2. One offset for the whole capture and all namespaces of the file.
+# A decimal number
+#opcua.ns_offset: 0
 
 # Whether the OpenFlow dissector should reassemble messages spanning multiple TCP segments. To use this option, you must also enable "Allow subdissectors to reassemble TCP streams" in the TCP protocol settings.
 # true or false (case-insensitive)
@@ -4649,11 +4528,60 @@ mtp3.addr_format: Decimal
 # true or false (case-insensitive)
 #idmp.reassemble: TRUE
 
+# The Authentication Trailer is indicated by flags only in OSPFv3 Hello and DB Description packets. When this option is enabled, remaining bytes at the end of a packet are expected to be an Authentication Trailer.
+# true or false (case-insensitive)
+#ospf.ospfv3_expect_at: FALSE
+
 # Select the option of the network to interpret the Quality Level for
 # One of: 1, 2
 # Equivalently, one of: Option I network, Option II network
 # (case-insensitive).
 #ossp.option_network: Option I network
+
+# Default P4RPC-over-TCP port.
+# A decimal number
+#p4rpc.tcp.port: 1666
+
+# Default P4RPC-over-TLS port (should not be same as "TCP port" if "TLS priority" is disabled).
+# A decimal number
+#p4rpc.tls.port: 1667
+
+# Always decrypt packets before P4RPC tries to dissect them.
+# 
+# - Enabled: If traffic is TLS then then it will be decrypted and then decoded as P4RPC.
+# - Disabled: Traffic on "TCP port" will not be decrypted even if it is TLS.
+# 
+# Relevant only when "TCP port" is the same as "TLS port", but normally should be enabled.
+# true or false (case-insensitive)
+#p4rpc.prefer_tls: TRUE
+
+# Enable heuristic detection of P4RPC over TCP.
+# 
+# Try to guess at P4RPC packets on ports other than "TCP port".
+# 
+# Enable this if you frequently dissect P4RPC traffic on different ports, so that you won't need to use "Decode As..." often.
+# 
+# P4RPC over TLS is always auto-detected when "Decrypt TLS before P4RPC" is enabled, whether or not this option is enabled.
+# true or false (case-insensitive)
+#p4rpc.tcp_heur: TRUE
+
+# Show message parameters as a "var=value" subtree with "var",  "length", and "val" children.
+# 
+# It is highly recommended to enable this, because this is required to enable filtering by parameter names and values (eg, p4rpc.var.*, etc)
+# true or false (case-insensitive)
+#p4rpc.message_params_as_tree: TRUE
+
+# If set, display time fields in UTC rather than in the local time zone
+# true or false (case-insensitive)
+#p4rpc.time_fields_in_utc: TRUE
+
+# If not set then just prepend the message counts
+# true or false (case-insensitive)
+#p4rpc.clear_info: TRUE
+
+# If set, add a subtree item for the ending NUL byte of a message parameter
+# true or false (case-insensitive)
+#p4rpc.show_nul: FALSE
 
 # Reassemble fragmented P_Mul packets
 # true or false (case-insensitive)
@@ -4940,6 +4868,10 @@ mtp3.addr_format: Decimal
 # A string
 #protobuf.default_type: 
 
+# Hide toplevel fields in the info column.
+# true or false (case-insensitive)
+#protobuf.hide_fields_in_info: FALSE
+
 # Make the PTP dissector analyze PTP messages. Accurate Capture Timestamps required!
 # true or false (case-insensitive)
 #ptp.analyze_ptp_messages: TRUE
@@ -4992,12 +4924,16 @@ mtp3.addr_format: Decimal
 # true or false (case-insensitive)
 #quic.reassemble_crypto_out_of_order: TRUE
 
+# Whether out-of-order STREAM frames should be buffered and reordered before passing them to the payload dissector.
+# true or false (case-insensitive)
+#quic.reassemble_stream_out_of_order: TRUE
+
 # Heuristically search for coalesced QUIC packets with a short header (e.g., when Generic Segmentation Offload (GSO) or similar is used), if the DCID is at least this many bytes long (0 to disable). 
 # A decimal number
 #quic.gso_heur_min_dcid_len: 8
 
-# Shared secret used to decode User Passwords and validate Accounting Request and Response Authenticators
-# A string
+# Shared secret used to decode User Passwords and validate Accounting Request and Response Authenticators; for (D)TLS/RADSEC and RADIUS/1.1 leave blank unless you wish to override default behaviour
+# Password (never stored on disk)
 #radius.shared_secret: 
 
 # Whether to check or not if Authenticator and Message-Authenticator are correct. You need to define shared secret for this to work.
@@ -5007,6 +4943,10 @@ mtp3.addr_format: Decimal
 # Whether to add or not to the tree the AVP's payload length
 # true or false (case-insensitive)
 #radius.show_length: FALSE
+
+# Whether the RADIUS dissector should desegment all messages spanning multiple TCP segments
+# true or false (case-insensitive)
+#radius.desegment: TRUE
 
 # Whether to interpret 241-246 as extended attributes according to RFC 6929
 # true or false (case-insensitive)
@@ -5117,14 +5057,14 @@ mtp3.addr_format: Decimal
 #rlc-nr.call_pdcp_for_srb: TRUE
 
 # Call PDCP dissector for UL user-plane PDUs.  Note that without reassembly, it canonly be called for complete PDUs (i.e. not segmented over RLC)
-# One of: pdcp-drb-off, pdcp-drb-sn-12, pdcp-drb-sn-18, pdcp-drb-sn-signalling
-# Equivalently, one of: Off, 12-bit SN, 18-bit SN, Use signalled value
+# One of: pdcp-drb-off, pdcp-drb-sn-12, pdcp-drb-sn-18, pdcp-drb-sn-signalling, pdcp-drb-sn-12-with-sdap, pdcp-drb-sn-18-with-sdap
+# Equivalently, one of: Off, 12-bit SN, 18-bit SN, Use signalled value, 12-bit SN with SDAP, 18-bit SN with SDAP
 # (case-insensitive).
 #rlc-nr.call_pdcp_for_ul_drb: Off
 
 # Call PDCP dissector for DL user-plane PDUs.  Note that without reassembly, it canonly be called for complete PDUs (i.e. not segmented over RLC)
-# One of: pdcp-drb-off, pdcp-drb-sn-12, pdcp-drb-sn-18, pdcp-drb-sn-signalling
-# Equivalently, one of: Off, 12-bit SN, 18-bit SN, Use signalled value
+# One of: pdcp-drb-off, pdcp-drb-sn-12, pdcp-drb-sn-18, pdcp-drb-sn-signalling, pdcp-drb-sn-12-with-sdap, pdcp-drb-sn-18-with-sdap
+# Equivalently, one of: Off, 12-bit SN, 18-bit SN, Use signalled value, 12-bit SN with SDAP, 18-bit SN with SDAP
 # (case-insensitive).
 #rlc-nr.call_pdcp_for_dl_drb: Off
 
@@ -5239,6 +5179,10 @@ mtp3.addr_format: Decimal
 # A decimal number
 #rtcp.roundtrip_min_threshhold: 10
 
+# Whether to allow padding in individual packets before the last in a compound packet, or to ignore when the padding bit is incorrectly set on earlier packets
+# true or false (case-insensitive)
+#rtcp.non_final_padding: FALSE
+
 # Whether the RTMPT dissector should reassemble messages spanning multiple TCP segments. To use this option, you must also enable "Allow subdissectors to reassemble TCP streams" in the TCP protocol settings.
 # true or false (case-insensitive)
 #rtmpt.desegment: TRUE
@@ -5307,7 +5251,7 @@ mtp3.addr_format: Decimal
 
 # Enables the reassembly of DATA_FRAG submessages.
 # true or false (case-insensitive)
-#rtps.enable_rtps_reassembly: FALSE
+#rtps.enable_rtps_reassembly: TRUE
 
 # Detects the RTPS packets with invalid checksums (Only CRC-32C and MD5 supported)
 # true or false (case-insensitive)
@@ -5346,6 +5290,14 @@ mtp3.addr_format: Decimal
 # Port numbers used for SAP Diag Protocol (default 3200)
 # A string denoting an positive integer range (e.g., "1-20,30-40")
 #sapdiag.tcp_ports: 3200
+
+# Whether the SAP Diag Protocol dissector should decompress message payloads.
+# true or false (case-insensitive)
+#sapdiag.decompress: TRUE
+
+# Maximum number of bytes to allocate for an uncompressed SAP Diag message.
+# A decimal number
+#sapdiag.max_uncompressed_size: 16777216
 
 # Whether the SAP Diag Protocol dissector should call the SAP RFC dissector for embedded RFC calls
 # true or false (case-insensitive)
@@ -5390,6 +5342,18 @@ mtp3.addr_format: Decimal
 # Whether the SAP NI Protocol dissector should reassemble messages spanning multiple TCP segments.
 # true or false (case-insensitive)
 #sapni.desegment: TRUE
+
+# Whether the SAP RFC Protocol dissector should decompress table content.
+# true or false (case-insensitive)
+#saprfc.decompress: TRUE
+
+# Maximum number of bytes to allocate for an uncompressed SAP RFC table.
+# A decimal number
+#saprfc.max_uncompressed_size: 16777216
+
+# Maximum number of bytes to allocate while reassembling an SAP RFC table.
+# A decimal number
+#saprfc.max_reassembled_size: 16777216
 
 # Whether the SAP RFC Protocol dissector should reassemble table content included in payloads.
 # true or false (case-insensitive)
@@ -5574,6 +5538,10 @@ sccp.set_addresses: TRUE
 # Should the payload dissector hide raw values?
 # true or false (case-insensitive)
 #signal_pdu.payload_dissector_hide_raw_values: TRUE
+
+# Enable when the capture source is a BLE sniffer. This disables BLE connection role tracking which doesn't work in a sniffer context.
+# true or false (case-insensitive)
+#silabs-dch.ble_sniffer_mode: FALSE
 
 # Set the CA_system_ID used to decode ECM datagram as MIKEY
 # A hexadecimal number
@@ -5825,7 +5793,7 @@ sccp.set_addresses: TRUE
 #sprt.show_dlci_info: TRUE
 
 # Decode the subtype as this application
-# One of: None, MCPT
+# One of: None, MCPT, MCPC
 # (case-insensitive).
 #srtcp.decode_application_subtype: None
 
@@ -5947,10 +5915,6 @@ sccp.set_addresses: TRUE
 # A string denoting an positive integer range (e.g., "1-20,30-40")
 #tcap.ssn: 
 
-# Statistics for Response Time
-# true or false (case-insensitive)
-tcap.persistentsrt: TRUE
-
 # Maximal delay for message repetition
 # A decimal number
 #tcap.repetitiontimeout: 10
@@ -5979,9 +5943,25 @@ tcap.persistentsrt: TRUE
 # true or false (case-insensitive)
 #tcp.analyze_sequence_numbers: TRUE
 
+# Detect TCP segments captured at multiple monitoring points. Adds a [packet count] field to every segment's SEQ/ACK analysis showing how many times the same packet has been seen within the time window. Requires "Analyze TCP sequence numbers" to be enabled.
+# true or false (case-insensitive)
+#tcp.detect_duplicate_packets: FALSE
+
+# Time window in microseconds within which identical TCP segments are considered capture-level duplicates. Default: 5000 us (5 ms).
+# A decimal number
+#tcp.duplicate_detect_window_usec: 5000
+
+# When a packet is identified as a capture-level duplicate, also display the original frame's SEQ/ACK analysis flags (Retransmission, Dup ACK, Out-Of-Order, etc.) on the duplicate. When disabled, only the [dedup N#M] annotation is shown on the duplicate.
+# true or false (case-insensitive)
+#tcp.duplicate_carry_tcp_analysis: FALSE
+
 # Make the TCP dissector use relative sequence numbers instead of absolute ones. To use this option you must also enable "Analyze TCP sequence numbers". 
 # true or false (case-insensitive)
 #tcp.relative_sequence_numbers: TRUE
+
+# Disambiguate Retransmissions and Out of Order packets with the distal algorithm. To use this option you must also enable "Analyze TCP sequence numbers". 
+# true or false (case-insensitive)
+#tcp.disambiguation_algo: FALSE
 
 # Make the TCP dissector use this scaling factor for streams where the signalled scaling factor is not visible in the capture
 # One of: not-known, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14
@@ -6267,6 +6247,11 @@ tcap.persistentsrt: TRUE
 # true or false (case-insensitive)
 #tpncp.load_db: FALSE
 
+# Path to tpncp.dat. If empty, the file shipped with Wireshark will be used.
+# Changing the path requires a Wireshark restart to take effect.
+# A path to a file
+#tpncp.dat_file: 
+
 # Position of the capture unit that produced this trace.  This setting affects the way TRANSUM handles TCP Retransmissions.  See the manual for details.
 # One of: TRACE_CAP_CLIENT, TRACE_CAP_INTERMEDIATE, TRACE_CAP_SERVICE
 # Equivalently, one of: Client, Intermediate, Service
@@ -6312,6 +6297,80 @@ tcap.persistentsrt: TRUE
 # true or false (case-insensitive)
 #transum.debug_enabled: FALSE
 
+# When ticked, basic definitions of IEC 61375-2-3 are loaded. If that conflicts with your use or your definitions - untick. If there's a bug or data missing, please file an issue.
+# true or false (case-insensitive)
+#trdp.basexml: TRUE
+
+# Custom TRDP configuration file
+# A path to a file
+#trdp.configfile: 
+
+# Custom TRDP configuration file folder
+# A path to a directory
+#trdp.configfolder: 
+
+# Type 1 can be interpreted differently, as BOOL, ANTIVALENT or BITSET. Select the fallback, if the element type is not given literally.
+# One of: bitset8, bool8, antivalent8
+# Equivalently, one of: BITSET8, BOOL8, ANTIVALENT8
+# (case-insensitive).
+#trdp.bitset.subtype: BOOL8
+
+# Number types can be interpreted differently, as BE or LE (non-standard). Select the fallback, if the element type is not given literally (e.g., UINT16 vs UINT16_LE).
+# One of: be, le
+# Equivalently, one of: BE, LE (non-standard)
+# (case-insensitive).
+#trdp.numeric.subtype: BE
+
+# Wide-character strings can be interpreted differently, as BE or LE (non-standard). Select the fallback, if the element type is not given literally (e.g., UTF16 vs UTF16_LE).
+# One of: be, le
+# Equivalently, one of: BE, LE (non-standard)
+# (case-insensitive).
+#trdp.strings.le: BE
+
+# UUID can be interpreted differently, as BE or LE (non-standard). Select the fallback, if the element type is not given literally (e.g., UUID vs UUID_LE). This does not affect the VDP-Trailer check.
+# One of: be, le
+# Equivalently, one of: BE, LE (non-standard)
+# (case-insensitive).
+#trdp.uuid.subtype: BE
+
+# If a dataset is all zeros (except array length values) it is hidden. For individual hiding, set the dataset referencing element's unit to "fold0".
+# One of: never, config, always
+# Equivalently, one of: never, XML config unit, always
+# (case-insensitive).
+#trdp.fold0: XML config unit
+
+# Time types should be based on UTC. When ticked, Wireshark adds on local timezone offset. Untick if you like UTC to be displayed, or the source is not UTC.
+# true or false (case-insensitive)
+#trdp.time.local: TRUE
+
+# Time types should be absolute time since the UNIX-Epoch. When ticked, they are shown as seconds.
+# true or false (case-insensitive)
+#trdp.time.raw: FALSE
+
+# When ticked, the length of a variable-length string (array-size=0) is calculated from searching for a terminator instead of using a previous length element.
+# true or false (case-insensitive)
+#trdp.0strings: FALSE
+
+# When ticked, CHAR8 arrays are interpreted as UTF-8 string. If it fails, an exception is thrown. Untick if you need to see weird ASCII as C-escapes.
+# true or false (case-insensitive)
+#trdp.char8utf8: TRUE
+
+# When ticked, uses scaled values for filtering and display, otherwise the raw value.
+# true or false (case-insensitive)
+#trdp.scaled: TRUE
+
+# consist UUID for Safety Trailer calculation. Leave empty for consist-local. Insert only valid UUIDs-strings copied, e.g., from some UUID-field in the format 00112233-4455-6677-8899-aabbccddeeff. Invalid values will be ignored w/o warning.
+# A string
+#trdp.sdtv2.consist_uuid: 
+
+# UDP port for PD messages (Default port is 17224)
+# A decimal number
+#trdp.pd.udp.port: 17224
+
+# UDP and TCP port for MD messages (Default port is 17225)
+# A decimal number
+#trdp.md.udptcp.port: 17225
+
 # Critical Traffic Mask (base hex)
 # A hexadecimal number
 #tte.ct_mask_value: 0
@@ -6319,6 +6378,10 @@ tcap.persistentsrt: TRUE
 # Critical Traffic Marker (base hex)
 # A hexadecimal number
 #tte.ct_marker_value: 0xffffffff
+
+# Dissect next layer
+# true or false (case-insensitive)
+#ttl.dissect_next_layer: FALSE
 
 # Setup RTP/RTCP conversations when parsing Start/Record RTP messages
 # true or false (case-insensitive)
@@ -6405,6 +6468,18 @@ tcap.persistentsrt: TRUE
 # Show only UDS in the Info Column?
 # true or false (case-insensitive)
 #uds.do_clear_info_col: FALSE
+
+# Track sequence and acknowledgement numbers to pair flows, measure round-trip times and flag retransmissions
+# true or false (case-insensitive)
+#udx.analyze_sequence_numbers: TRUE
+
+# Whether UET packets include a trailing CRC
+# true or false (case-insensitive)
+#uet.has_crc: TRUE
+
+# If checked and the packet has enough information, compute the expected CRC and compare against the one in the packet
+# true or false (case-insensitive)
+#uet.validate_crc: FALSE
 
 # Whether the ULP dissector should reassemble messages spanning multiple TCP segments. To use this option, you must also enable "Allow subdissectors to reassemble TCP streams" in the TCP protocol settings.
 # true or false (case-insensitive)
