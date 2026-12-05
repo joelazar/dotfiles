@@ -21,6 +21,7 @@ autoremove = true
 [git]
 max_concurrency = 10
 # Fixed depths, not "**": recursive globbing follows node_modules symlink loops
-repos = ["~/Code/*/*", "~/Code/*/*/*", "~/Code/worktree/*/*/*"]
+# ~/Code/worktree/<org>/<repo>/<branch> is deliberately not listed: worktrees aren't fetched
+repos = ["~/Code/*/*", "~/Code/*/*/*"]
 # Feature branches without an upstream: fetch the default branch instead of failing
 fallback_to_fetch_default = true
