@@ -340,6 +340,8 @@ cask "openvpn-connect"
 cask "protonvpn"
 # Control your tools with a few keystrokes
 cask "raycast"
+# Terminal multiplexer with persistent sessions
+cask "rex-app"
 # Instant messaging application focusing on security
 cask "signal"
 # Team communication and collaboration software

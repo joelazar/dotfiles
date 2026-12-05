@@ -39,7 +39,7 @@ open_rex() {
     if [[ -n $sid && -n $client ]]; then
         rex -C "$client" "do" session.select session_id="$sid" >/dev/null || true
     fi
-    open -a "Rex Beta"
+    open -a "Rex"
 }
 
 main() {
