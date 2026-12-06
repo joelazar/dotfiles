@@ -1,0 +1,46 @@
+#!/bin/bash
+# chezmoi modify_: merges managed keys into the live file, keeps pi's runtime state (deviceId, lastChangelogVersion, ...)
+# Per-profile keys (models, packages) come from .chezmoidata/pi.yaml.
+set -euo pipefail
+# pi writes without a trailing newline; match it so chezmoi diff stays clean
+printf '%s' "$(jq -s --argjson m "$(cat <<'JSON'
+{
+  "$schema": "https://pi.dev/schemas/settings.schema.json",
+  "hideThinkingBlock": true,
+  "shellCommandPrefix": "shopt -s expand_aliases\nexport GIT_PAGER=cat PAGER=cat AWS_PAGER=\"\"\nalias python=python3",
+  "collapseChangelog": false,
+  "theme": "catppuccin-mocha",
+  "doubleEscapeAction": "tree",
+  "showHardwareCursor": true,
+  "quietStartup": true,
+  "defaultProjectTrust": "ask",
+  "transport": "auto",
+  "treeFilterMode": "default",
+  "steeringMode": "all",
+  "followUpMode": "one-at-a-time",
+  "warnings": {
+    "anthropicExtraUsage": false
+  },
+  "terminal": {
+    "showTerminalProgress": true
+  },
+  "outputPad": 0,
+  "notices": {
+    "cacheMisses": true,
+    "cacheWarming": true,
+    "compactionCosts": true,
+    "reasoningDrops": true
+  },
+  "tuiMode": "regular",
+  "fullscreenCopyOnSelect": false,
+  "fullscreenScrollbar": "auto",
+  "fullscreenExitOutput": "transcript",
+  "defaultTools": [
+    "+codemode"
+  ]
+}
+JSON
+)" --argjson p "$(cat <<'JSON'
+{{ index .pi .profile | toPrettyJson }}
+JSON
+)" '(.[0] // {}) * $m * $p | del(.enableInstallTelemetry)')"

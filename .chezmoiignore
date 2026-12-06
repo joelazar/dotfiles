@@ -21,3 +21,63 @@ bootstrap.sh
 .editorconfig
 
 .claude/settings.base.json
+
+{{ if eq .profile "mac" }}
+# Linux only. The Mac's pi AGENTS.md is a symlink into ~/Code/joelazar/agents-md.
+.bash_profile
+.local/bin/copy
+.local/bin/update-host
+.pi/agent/AGENTS.md
+{{ else }}
+# Linux boxes get pi, nvim, fish and a handful of CLI tools; the rest is the Mac's.
+.claude
+.config/aerospace
+.config/atuin
+.config/colima
+.config/duti
+.config/eza
+.config/fastfetch
+.config/fish/completions
+.config/fish/functions/diff.fish
+.config/fish/functions/gwt.fish
+.config/fish/functions/llama-cpp.fish
+.config/fish/functions/mise-env.fish
+.config/fish/functions/pi.fish
+.config/fish/functions/rm.fish
+.config/fish/functions/ssh-tunnel.fish
+.config/fish/functions/tv_channels.fish
+.config/gh
+.config/gh-dash
+.config/ghostty
+.config/git/work_config
+.config/harper
+.config/k9s
+.config/karabiner
+.config/lazydocker
+.config/llama.cpp
+.config/neovide
+.config/nvim
+.config/opencode
+.config/pgcli
+.config/television
+.config/topgrade.toml
+.config/tuicr
+.config/uv
+.config/yt-dlp
+.linear
+.local/bin/*
+!.local/bin/copy
+!.local/bin/git-default-branch
+!.local/bin/git-get
+!.local/bin/git-sync
+!.local/bin/update-host
+.local/lib
+.summarize
+.zshrc
+Library
+{{ end }}
+
+{{ if eq .profile "exe" }}
+# exe.dev's gateway replaces OpenRouter.
+.pi/agent/models.json
+{{ end }}

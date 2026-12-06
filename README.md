@@ -26,13 +26,13 @@
 
 ## Overview 🧰
 
-This repo is the source of truth for my macOS setup.
+This repo is the source of truth for my macOS setup, and for the two Linux boxes I mostly run pi on: exe.dev devboxes and a Steam Deck.
 
 I use [chezmoi](https://www.chezmoi.io/) to manage shell config, editor settings, package installs, macOS defaults, AI tooling, and a pile of small workflow tweaks that are easy to forget until you lose them. The point is simple: I should be able to set up a new machine, run `chezmoi apply`, and get back to work without rebuilding my environment from memory.
 
 A few quick facts:
 
-- **Platform:** macOS
+- **Platforms:** macOS, plus Linux profiles for exe.dev and the Steam Deck (see [Linux boxes](#linux-boxes-))
 - **Dotfile manager:** [chezmoi](https://www.chezmoi.io/)
 - **Bootstrap path:** [`bootstrap.sh`](bootstrap.sh)
 - **First-run automation:** [`run_once_install_packages.sh.tmpl`](.chezmoiscripts/run_once_install_packages.sh.tmpl), [`run_once_settings.sh.tmpl`](.chezmoiscripts/run_once_settings.sh.tmpl), plus `run_onchange_*` scripts for cloning my repos to `~/Code/joelazar` ([`run_onchange_before_clone-repos.sh.tmpl`](.chezmoiscripts/run_onchange_before_clone-repos.sh.tmpl)), default apps, CleanShot, `pmset` sudoers, and Node native module rebuilds
@@ -215,9 +215,10 @@ During initialization, chezmoi asks for:
 
 - git email
 - git username
-- git email and username for work repositories
+- the `gj` root for `git get`
+- git email and username for work repositories (Mac only)
 
-Those values come from [`.chezmoi.toml.tmpl`](.chezmoi.toml.tmpl).
+Those values come from [`.chezmoi.toml.tmpl`](.chezmoi.toml.tmpl). Each prompt has a default, which the Linux bootstrap takes with `--promptDefaults`.
 
 ### Important note ⚠️
 
@@ -230,6 +231,56 @@ chezmoi apply
 ```
 
 Without that step, your real dotfiles under `$HOME` will not change.
+
+---
+
+## Linux boxes 🐧
+
+The same source applies to Linux. [`.chezmoi.toml.tmpl`](.chezmoi.toml.tmpl) computes a `profile`: `mac` on macOS, `deck` on SteamOS, `exe` on any other Linux. The Linux boxes get pi, plain nvim, fish, yazi and a handful of CLI tools; [`.chezmoiignore`](.chezmoiignore) drops the rest.
+
+| What | Where |
+| --- | --- |
+| Tools (nvim, fish, yazi, lazygit, starship, delta, bat, rg, fd, fzf, btop, ouch, kagi) | mise, from [`dot_config/mise/config.toml.tmpl`](dot_config/mise/config.toml.tmpl), all under `$HOME` |
+| Shell | bash stays the login shell and owns PATH ([`dot_bashrc.tmpl`](dot_bashrc.tmpl)); interactive shells `exec fish` |
+| Shared environment variables | [`.chezmoidata/env.yaml`](.chezmoidata/env.yaml), rendered into both bash and fish |
+| pi models and packages | [`.chezmoidata/pi.yaml`](.chezmoidata/pi.yaml): exe.dev gateway on `exe`, OpenRouter on `deck` |
+| Rex | `rex` in `~/.local/bin` (stable channel), run by `rex server install -- --tailscale`, Rex's built-in Tailscale node; no `tailscaled` on the box |
+| exe system | apt (`jq`, `xz-utils`), daily security updates, weekly `exeuntu update pi` |
+| Deck system | 8G swap, GE-Proton as the global Steam Play tool, ProtonVPN WireGuard profiles from `~/.config/protonvpn/*.conf` |
+| Updates | `update-host`: OS (SteamOS and flatpak, or apt), `chezmoi update`, `mise upgrade`, yazi plugins, Rex, `pi update` |
+
+Setup scripts in [`.chezmoiscripts/`](.chezmoiscripts/) render empty for the profiles they don't belong to, and chezmoi skips empty scripts. The numbered `after_` scripts run in order: mise tools, fish plugins, yazi plugins, bat cache, Rex, pi.
+
+### Bootstrap
+
+All a fresh box needs is `curl`:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/joelazar/dotfiles/main/bootstrap.sh | bash
+```
+
+It installs chezmoi into `~/.local/bin` and runs `chezmoi init --apply --promptDefaults joelazar`. Set `DOTFILES_BRANCH` to try a branch. On exe.dev, pass the same line as `--setup-script`, or paste it into a fresh box.
+
+After the first apply:
+
+1. Sign Rex's tailnet node in: open the link the Rex script prints, or run `rex server tailscale login`.
+2. On the Mac: `rex hosts add <host> https://<host>.<tailnet>.ts.net`.
+3. Deck only: `/login openrouter` in pi, and `kagi auth` for web search.
+
+### Moving the Deck off dotfiles-steamdeck
+
+Run these before the bootstrap. The old repo's Rex unit is not one `rex server install` wrote, so it refuses to replace it.
+
+```sh
+systemctl --user disable --now rex.service
+rm ~/.config/systemd/user/rex.service
+sudo /opt/tailscale/tailscale serve reset
+sudo /opt/tailscale/tailscale logout
+sudo systemctl disable --now tailscaled
+sudo rm -rf /opt/tailscale /etc/atomic-update.conf.d/tailscale.conf ~/deck-tailscale
+```
+
+Then remove the old `steamdeck-joe` device in the Tailscale admin console, so Rex's node can take the name.
 
 ---
 

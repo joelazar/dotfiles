@@ -1,0 +1,32 @@
+{{- if ne .profile "mac" -}}
+#!/usr/bin/env bash
+# Rex server for this box, reachable from the Mac over its built-in Tailscale
+# node (no tailscaled on the box). `rex server install` writes the systemd user
+# units and keeps the server flags; re-runs when they change. Restarting the
+# server ends its sessions, which is why this only runs on change.
+set -euo pipefail
+export PATH="$HOME/.local/bin:$PATH"
+export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+host={{ .chezmoi.hostname | quote }}
+
+# Not `command -v rex`: Ubuntu's unrelated (R)?ex package also installs a `rex`.
+if [ ! -x "$HOME/.local/bin/rex" ]; then
+    curl -fsSL https://pkgs.superlogical.com/rex/install.sh | sh -s -- --user --channel stable
+fi
+rex terminfo setup || true
+
+if [ ! -d /run/systemd/system ]; then
+    echo "==> no systemd, start the server by hand: rex server start --tailscale"
+    exit 0
+fi
+
+rex server install -- --tailscale --tailscale-hostname "$host"
+systemctl --user restart rex.service
+
+# First start only: the node waits for a browser sign-in. The server keeps the
+# login, so later restarts reconnect on their own.
+sleep 3
+rex server status | grep -i tailscale || true
+echo "==> Not signed in yet? Open the link above, or run: rex server tailscale login"
+echo "==> Then on the Mac: rex hosts add $host https://$host.<tailnet>.ts.net"
+{{ end -}}

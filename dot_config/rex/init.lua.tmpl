@@ -43,7 +43,11 @@ local rex_bin = (
   os.getenv("REX_BIN_DIR")
   or (
     os.getenv("HOME")
+{{- if eq .chezmoi.os "darwin" }}
     .. "/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS"
+{{- else }}
+    .. "/.local/bin"
+{{- end }}
   )
 ) .. "/rex"
 

@@ -1,0 +1,11 @@
+{{- if ne .profile "mac" -}}
+#!/usr/bin/env bash
+# Install mise into ~/.local/bin and every tool in ~/.config/mise/config.toml.
+# config hash: {{ includeTemplate "dot_config/mise/config.toml.tmpl" . | sha256sum }}
+set -euo pipefail
+export PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:$PATH"
+
+command -v mise >/dev/null || curl -fsSL https://mise.run | sh
+mise install
+mise reshim
+{{ end -}}

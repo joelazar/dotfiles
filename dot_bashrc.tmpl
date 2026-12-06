@@ -1,0 +1,31 @@
+{{ if eq .profile "mac" -}}
+# extend PATH with brew path
+export PATH="/opt/homebrew/bin/:$PATH"
+{{- else -}}
+# bash stays the login shell on Linux: SteamOS resets /etc/shells and Game Mode
+# expects bash, and agents, systemd units and `ssh box cmd` run bash too. So
+# this file owns PATH and env, and interactive shells are handed to fish below.
+export PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:$PATH"
+{{-   if eq .profile "exe" }}
+
+# exeuntu sets this in the .bashrc it ships, which this file replaces;
+# systemd user units need it and PAM does not populate it here.
+export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+{{-   end }}
+{{- end }}
+
+alias python=python3
+
+{{ range $name, $value := .env -}}
+export {{ $name }}="{{ $value }}"
+{{ end -}}
+
+{{- if ne .profile "mac" }}
+# Interactive bash becomes fish, unless fish itself started this bash
+# (`bash` typed in fish) or bash runs a -c string.
+if [[ $- == *i* && -z ${BASH_EXECUTION_STRING:-} ]] &&
+    [[ $(ps -o comm= -p "$PPID") != fish ]] &&
+    command -v fish >/dev/null; then
+    exec fish
+fi
+{{- end }}

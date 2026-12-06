@@ -1,0 +1,75 @@
+# Per-profile pi settings, merged over the shared keys in
+# dot_pi/private_agent/modify_settings.json.tmpl. Linux boxes `pi install` the
+# packages listed here (run_onchange_after_50-pi.sh.tmpl); the Mac loads local
+# checkouts.
+linuxPiPackages: &linuxPiPackages
+  - npm:@joelazar/pi-copy-block
+  - source: git:github.com/joelazar/pi-extensions
+    extensions:
+      - "!extensions/pr-create/index.ts"
+      - "!extensions/rtk/index.ts"
+  - npm:@joelazar/lazygit
+  - git:github.com/joelazar/pi-nvim
+  - git:github.com/joelazar/pi-review
+  - git:github.com/aliou/pi-guardrails
+  - git:github.com/ayghri/i-have-adhd
+  - git:github.com/DietrichGebert/ponytail
+  - git:github.com/dimk90/pi-context-view
+
+pi:
+  mac:
+    sessionShareDestination: gist
+    enabledModels:
+      - anthropic/claude-haiku-5-5
+      - anthropic/claude-sonnet-5-5
+      - anthropic/claude-opus-5-5
+      - anthropic/claude-fable-5-2
+      - claude-code/claude-haiku-5-5
+      - claude-code/claude-sonnet-5-5
+      - claude-code/claude-opus-5-5
+      - claude-code/claude-fable-5-2
+      - openai/gpt-6-luna
+      - openrouter/deepseek/deepseek-v4.1-flash
+      - omlx/Qwen4-35B-A3B-oQ4e-mtp
+    packages:
+      - /Users/joelazar/Code/joelazar/pi-claude-code
+      - /Users/joelazar/Code/joelazar/pi-claude-code-use
+      - /Users/joelazar/Code/joelazar/pi-copy-block
+      - /Users/joelazar/Code/joelazar/pi-extensions
+      - /Users/joelazar/Code/joelazar/pi-guardrails
+      - /Users/joelazar/Code/joelazar/pi-lazygit
+      - /Users/joelazar/Code/joelazar/pi-nvim
+      - /Users/joelazar/Code/joelazar/pi-review
+      - /Users/joelazar/Code/joelazar/pi-tuicr
+      - git:github.com/ayghri/i-have-adhd
+      - git:github.com/DietrichGebert/ponytail
+      - git:github.com/dimk90/pi-context-view
+    defaultThinkingLevel: medium
+    defaultProvider: claude-code
+    defaultModel: claude-opus-5-5
+    cacheWarming: idle
+    extensions:
+      - builtin:llama.cpp
+
+  # exe.dev's gateway: no API keys on the box, exeuntu ships the provider extension.
+  exe:
+    enabledModels:
+      - exe-dev-fireworks/accounts/fireworks/models/deepseek-v4p1-flash-1017@llm
+      - exe-dev-openai/gpt-6.1-sol@llm
+      - exe-dev-anthropic/claude-haiku-5-5@llm
+      - exe-dev-anthropic/claude-opus-5-5@llm
+      - exe-dev-anthropic/claude-sonnet-5-5@llm
+    packages: *linuxPiPackages
+    defaultThinkingLevel: high
+    defaultProvider: exe-dev-fireworks
+    defaultModel: accounts/fireworks/models/deepseek-v4p1-flash-1017@llm
+
+  # OpenRouter key from `/login openrouter`, kept in ~/.pi/agent/auth.json.
+  deck:
+    enabledModels:
+      - openrouter/deepseek/deepseek-v4.1-flash-1017
+      - openrouter/moonshotai/kimi-k3.1-pro
+    packages: *linuxPiPackages
+    defaultThinkingLevel: high
+    defaultProvider: openrouter
+    defaultModel: deepseek/deepseek-v4.1-flash-1017

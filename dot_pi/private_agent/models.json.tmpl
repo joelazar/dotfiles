@@ -7,6 +7,7 @@
           "allow_fallbacks": true,
           "require_parameters": true,
           "data_collection": "deny",
+{{- if eq .profile "mac" }}
           "zdr": true,
           "only": [
             "deepinfra",
@@ -16,6 +17,7 @@
             "openai",
             "baseten"
           ],
+{{- end }}
           "quantizations": [
             "fp8",
             "mxfp8",

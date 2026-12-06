@@ -1,0 +1,87 @@
+{{- if eq .profile "deck" -}}
+#!/usr/bin/env bash
+# System layer of the Steam Deck: swap, GE-Proton, ProtonVPN profiles.
+# Everything outside /home is reset by SteamOS updates unless it is on Valve's
+# keep list, which is why the /etc writes below register themselves there.
+# Re-runs when this script changes or the set of ProtonVPN configs does:
+# {{ glob (joinPath .chezmoi.homeDir ".config/protonvpn/*.conf") | join " " | sha256sum }}
+set -euo pipefail
+
+# SteamOS ships a 1G swapfile behind 7.2G of zram (swap-priority 100, so zram is used first).
+# Grow the overflow file to 8G and let the kernel swap eagerly; holo-create-swapfile only
+# rewrites the file when it is missing or sparse, so a bigger one survives updates.
+SWAPFILE=/home/swapfile
+if [ "$(stat -c %s "$SWAPFILE" 2>/dev/null || echo 0)" -lt $((8 * 1024 ** 3)) ]; then
+    sudo systemctl stop home-swapfile.swap || true
+    sudo rm -f "$SWAPFILE"
+    sudo fallocate -l 8G "$SWAPFILE" || sudo dd if=/dev/zero of="$SWAPFILE" bs=1M count=8192 status=none
+    sudo chmod 600 "$SWAPFILE"
+    sudo mkswap -q "$SWAPFILE"
+    sudo systemctl start home-swapfile.swap
+fi
+printf 'vm.swappiness=100\n' | sudo tee /etc/sysctl.d/99-swappiness.conf >/dev/null
+sudo sysctl -q vm.swappiness=100
+sudo mkdir -p /etc/atomic-update.conf.d
+echo /etc/sysctl.d/99-swappiness.conf | sudo tee /etc/atomic-update.conf.d/swap.conf >/dev/null
+
+# GE-Proton as the global Steam Play tool (CompatToolMapping "0"). Steam rewrites config.vdf
+# on exit, so the mapping is only touched while Steam is closed; otherwise set it in the UI.
+GP=GE-Proton11-12
+dst=$HOME/.steam/root/compatibilitytools.d
+if [ ! -d "$dst/$GP-x86_64" ]; then
+    tmp=$(mktemp -d)
+    base=https://github.com/GloriousEggroll/proton-ge-custom/releases/download/$GP
+    curl -fsSL "$base/$GP-x86_64.tar.gz" -o "$tmp/$GP-x86_64.tar.gz"
+    curl -fsSL "$base/$GP-x86_64.sha512sum" -o "$tmp/$GP.sum"
+    (cd "$tmp" && sha512sum -c "$GP.sum")
+    mkdir -p "$dst"
+    tar -xzf "$tmp/$GP-x86_64.tar.gz" -C "$dst"
+    rm -rf "$tmp"
+fi
+cfg=$HOME/.steam/steam/config/config.vdf
+if [ -f "$cfg" ] && pgrep -x steam >/dev/null; then
+    echo "ge-proton: Steam is running, leaving the global mapping alone"
+elif [ -f "$cfg" ]; then
+    perl -0pi -e "s/(\"0\"\s*\{\s*\"name\"\s*)\"GE-Proton[^\"]*\"/\${1}\"$GP-x86_64\"/" "$cfg"
+fi
+
+# ProtonVPN ships no Arch package, so the WireGuard configs from account.protonvpn.com -> Downloads
+# go in ~/.config/protonvpn/*.conf (they hold private keys, so never in this repo) and become
+# NetworkManager profiles here; NetworkManager's connections are on Valve's keep list.
+# Existing profiles are left alone; delete one to pick up a rotated key.
+for conf in "$HOME"/.config/protonvpn/*.conf; do
+    [ -f "$conf" ] || continue
+    name=proton-$(basename "$conf" .conf | tr 'A-Z' 'a-z' | tr -c 'a-z0-9\n' '-')
+    dst=/etc/NetworkManager/system-connections/$name.nmconnection
+    if sudo test -f "$dst"; then continue; fi
+    tmp=$(mktemp)
+    awk -v name="$name" '
+        /^[ \t]*\[/ { sec = $0; gsub(/[][ \t]/, "", sec); next }
+        /^[ \t]*(#|$)/ { next }
+        {
+            i = index($0, "="); if (!i) next
+            k = substr($0, 1, i - 1); gsub(/^[ \t]+|[ \t]+$/, "", k)
+            v = substr($0, i + 1); gsub(/^[ \t]+|[ \t]+$/, "", v)
+            f[sec "." k] = v
+        }
+        END {
+            peer = f["Peer.PublicKey"]
+            gsub(/, */, ";", f["Peer.AllowedIPs"])
+            gsub(/, */, ";", f["Interface.DNS"])
+            printf "[connection]\nid=%s\ntype=wireguard\nautoconnect=false\n\n", name
+            printf "[wireguard]\nprivate-key=%s\n\n", f["Interface.PrivateKey"]
+            printf "[wireguard-peer.%s]\nendpoint=%s\nallowed-ips=%s\n", peer, f["Peer.Endpoint"], f["Peer.AllowedIPs"]
+            if (f["Peer.PersistentKeepalive"] != "") printf "persistent-keepalive=%s\n", f["Peer.PersistentKeepalive"]
+            # shortcut: one IPv4 address and optional DNS, which is all ProtonVPN hands out; extend if a
+            # config ever carries several.
+            printf "\n[ipv4]\nmethod=manual\naddress1=%s\n", f["Interface.Address"]
+            if (f["Interface.DNS"] != "") printf "dns=%s\n", f["Interface.DNS"]
+            printf "\n[ipv6]\nmethod=ignore\n"
+        }' "$conf" >"$tmp"
+    sudo install -m 600 "$tmp" "$dst"
+    rm -f "$tmp"
+    sudo nmcli connection reload
+    nmcli -t -f NAME connection show | grep -qxF "$name" ||
+        echo "proton: $name did not load, check $conf"
+done
+{{ end -}}

@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Install fisher and sync the plugins in ~/.config/fish/fish_plugins.
+# fish_plugins hash: {{ include "dot_config/private_fish/fish_plugins" | sha256sum }}
+set -euo pipefail
+{{- if ne .profile "mac" }}
+export PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:$PATH"
+{{- end }}
+
+if ! command -v fish >/dev/null; then
+    echo "==> fish not installed, skipping fish plugins"
+    exit 0
+fi
+
+fish -c '
+    if not functions -q fisher
+        curl -fsSL https://raw.githubusercontent.com/jorgebucaran/fisher/main/functions/fisher.fish | source
+    end
+    fisher update
+'
+{{- if ne .profile "mac" }}
+
+# The Mac sets this once in run_once_settings.
+fish -c 'fish_config theme choose catppuccin-mocha'
+{{- end }}

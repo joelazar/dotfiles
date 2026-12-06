@@ -1,3 +1,4 @@
+{{- if eq .profile "mac" -}}
 #!/usr/bin/env bash
 # Configure Rex app settings (theme, font, ...). Keybindings live in
 # ~/.config/rex/init.lua instead. Only non-default settings are listed.
@@ -69,3 +70,4 @@ if pgrep -x Rex >/dev/null 2>&1; then
 fi
 
 echo "==> Rex configuration complete"
+{{ end -}}

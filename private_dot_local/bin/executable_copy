@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Copy stdin (or the arguments) to the clipboard of the machine I sit at.
+# Linux boxes are driven remotely (Rex, SSH), so xclip/wl-copy would hit the
+# wrong clipboard. OSC 52 is interpreted by the terminal itself, and Rex
+# forwards a pane's OSC 52 writes to whichever client is attached.
+set -euo pipefail
+
+if [ -t 0 ]; then
+    data="$*"
+else
+    data=$(cat)
+fi
+
+printf '\e]52;c;%s\a' "$(printf '%s' "$data" | base64 | tr -d '\n')" >/dev/tty

@@ -4,9 +4,11 @@
 
     # Specify the username of the author/committer.
     name = "{{ .name }}"
+{{- if eq .profile "mac" }}
 
     # Sign commits and tags with the SSH key.
     signingkey = ~/.ssh/id_ed25519.pub
+{{- end }}
 
     # Don't guess the user's identity.
     useConfigOnly = true
@@ -19,7 +21,9 @@
     cp       = cherry-pick
     d        = "!git add -AN 2>/dev/null; git diff"
     dc       = diff --cached
+{{- if eq .profile "mac" }}
     dn       = "!git add -AN 2>/dev/null; nvim -c ':CodeDiff'"
+{{- end }}
     f        = fetch --prune
     lg       = log --graph --date=relative --pretty=format:'%C(bold blue)%h%C(reset) - %C(green)(%ar) %C(white)%s %C(dim white) [%an] %C(bold yellow)%d'
     lgall    = log --all --graph --date=relative --pretty=format:'%C(bold blue)%h%C(reset) - %C(green)(%ar) %C(white)%s %C(dim white) [%an] %C(bold yellow)%d'
@@ -28,6 +32,7 @@
     pushf    = push --force-with-lease
     s        = status
     sub      = submodule update --init --recursive
+{{- if eq .profile "mac" }}
 
 [mergetool]
 
@@ -45,12 +50,15 @@
 [difftool "nvim"]
 
     cmd = nvim -f "$LOCAL" "$REMOTE" +"CodeDiff file $LOCAL $REMOTE"
+{{- end }}
 
 [diff]
 
     algorithm = histogram
     colorMoved = default
+{{- if eq .profile "mac" }}
     tool = nvim
+{{- end }}
 
 [branch]
 
@@ -58,8 +66,9 @@
 
 [commit]
 
-    gpgsign = true
-    verbose = true
+{{ if eq .profile "mac" }}    gpgsign = true
+{{ end }}    verbose = true
+{{- if eq .profile "mac" }}
 
 [tag]
 
@@ -73,11 +82,14 @@
 
     # Trusted keys for verifying SSH signatures locally (git log --show-signature).
     allowedSignersFile = ~/.config/git/allowed_signers
+{{- end }}
 
 [merge]
 
     conflictstyle = zdiff3
+{{- if eq .profile "mac" }}
     tool = nvim
+{{- end }}
 
 [color]
 
@@ -167,6 +179,8 @@
 
     prune = true
     pruneTag = true
+{{- /* Linux boxes have no GitHub SSH key or gh: public repos clone over HTTPS. */}}
+{{- if eq .profile "mac" }}
 
 [url "git@github.com:"]
 
@@ -190,6 +204,7 @@
 [credential "https://gist.github.com"]
 
     helper = !gh auth git-credential
+{{- end }}
 
 [rerere]
 
@@ -203,6 +218,9 @@
 
     root = {{ .gjRoot }}
 
+{{- if eq .profile "mac" }}
+
 [includeIf "gitdir:~/Code/onomondo/"]
 
     path = "~/.config/git/work_config"
+{{- end }}
