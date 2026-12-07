@@ -21,16 +21,92 @@ plugins:
       - -c
       - "kubectl -n $NAMESPACE logs $NAME --all-containers --context $CONTEXT | bat"
 
+  # Ephemeral debug container attached to the pod's first container.
+  # Tick "copy" to debug a copy of the pod instead (deleted again on exit).
   debug:
     shortCut: Shift-D
     description: kubectl debug
+    dangerous: true
+    confirm: true
     scopes:
       - pods
     command: bash
     background: false
+    inputs:
+      - name: image
+        label: Debug image
+        type: dropdown
+        required: true
+        default: nicolaka/netshoot:v0.15
+        options:
+          - nicolaka/netshoot:v0.15
+          - busybox:1.37
+          - debian:12-slim
+      - name: profile
+        label: Debug profile
+        type: dropdown
+        required: true
+        default: sysadmin
+        options:
+          - general
+          - baseline
+          - restricted
+          - netadmin
+          - sysadmin
+      - name: copy
+        label: Debug a copy of the pod
+        type: bool
+        required: true
+        default: "false"
     args:
       - -c
-      - "kubectl debug $NAME --context $CONTEXT --namespace $NAMESPACE --tty --stdin --copy-to debug-joe-$NAME --as-root --container $( kubectl get pod $NAME --context $CONTEXT --namespace $NAMESPACE --output jsonpath --template {.spec.containers[0].name} ) -- sh"
+      - >-
+        c=$(kubectl get pod $NAME --context $CONTEXT -n $NAMESPACE -o jsonpath='{.spec.containers[0].name}');
+        if [ "$INPUT_COPY" = "true" ]; then
+        kubectl debug $NAME --context $CONTEXT -n $NAMESPACE -it --image=$INPUT_IMAGE --profile=$INPUT_PROFILE
+        --copy-to=debug-joe-$NAME --share-processes --container=debug -- sh;
+        kubectl delete pod debug-joe-$NAME --context $CONTEXT -n $NAMESPACE --wait=false;
+        else
+        kubectl debug $NAME --context $CONTEXT -n $NAMESPACE -it --image=$INPUT_IMAGE --profile=$INPUT_PROFILE
+        --target=$c -- sh;
+        fi
+
+  # Same, but targeting the selected container.
+  debug-container:
+    shortCut: Shift-D
+    description: kubectl debug
+    dangerous: true
+    confirm: true
+    scopes:
+      - containers
+    command: bash
+    background: false
+    inputs:
+      - name: image
+        label: Debug image
+        type: dropdown
+        required: true
+        default: nicolaka/netshoot:v0.15
+        options:
+          - nicolaka/netshoot:v0.15
+          - busybox:1.37
+          - debian:12-slim
+      - name: profile
+        label: Debug profile
+        type: dropdown
+        required: true
+        default: sysadmin
+        options:
+          - general
+          - baseline
+          - restricted
+          - netadmin
+          - sysadmin
+    args:
+      - -c
+      - >-
+        kubectl debug $POD --context $CONTEXT -n $NAMESPACE -it --image=$INPUT_IMAGE --profile=$INPUT_PROFILE
+        --target=$NAME -- sh
 
   debug-pod:
     shortCut: Shift-P

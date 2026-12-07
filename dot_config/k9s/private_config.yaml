@@ -26,12 +26,18 @@ k9s:
     logoless: false
     # Set to true to hide K9s crumbs. Default false
     crumbsless: false
+    # Skip the splash screen on start. Default false
+    splashless: true
+    # Open yaml/describe/logs/... views in fullscreen. Default false (replaces logger.fullScreen)
+    defaultsToFullScreen: false
     # Toggles reactive UI. This option provide for watching on disk artifacts changes and update the UI live  Defaults to false.
     reactive: true
     # Toggles icons display as not all terminal support these chars. Default: true
     noIcons: false
   # Toggles whether k9s should check for the latest revision from the Github repository releases. Default is false.
   skipLatestRevCheck: false
+  # Where screen dumps (ctrl-s) are written. Default: k9s data dir
+  screenDumpDir: /tmp/k9s-screens
   # Disable count pods while in node view. Default is false.
   disablePodCounting: false
   # ShellPod configuration applies to all your clusters
@@ -46,6 +52,7 @@ k9s:
       memory: 100Mi
     # Enable TTY
     tty: true
+    imagePullPolicy: IfNotPresent
   logger:
     # Defines the number of lines to return. Default 100
     tail: 200
@@ -53,10 +60,12 @@ k9s:
     buffer: 5000
     # Represents how far to go back in the log timeline in seconds. Setting to -1 will tail logs. Default is -1.
     sinceSeconds: 300
-    # Go full screen while displaying logs. Default false
-    fullScreen: false
     # Toggles log line wrap. Default false
     textWrap: false
+    # Keep horizontal scroll position while autoscroll is on. Default false
+    columnLock: true
+    # Internal log channel buffer; raise if lines get dropped on chatty pods. Default 50
+    logBufferSize: 200
     # Toggles log line timestamp info. Default false
     showTime: false
   # Global memory/cpu thresholds. When set will alert when thresholds are met.

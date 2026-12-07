@@ -1,0 +1,11 @@
+views:
+  # Image tag of the main container right after RESTARTS; other columns keep their default order.
+  v1/pods:
+    columns:
+      - NAMESPACE
+      - NAME
+      - PF
+      - READY
+      - STATUS
+      - RESTARTS
+      - TAG:.spec.containers[0].image|split(":")|.[-1]
