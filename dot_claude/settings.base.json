@@ -212,7 +212,16 @@
       "Bash(gh api * -X DELETE*)",
       "Bash(gh api * --method DELETE*)",
       "Bash(find * -delete*)",
-      "Bash(find * -exec*)"
+      "Bash(find * -exec*)",
+      "Bash(rtk git push --force*)",
+      "Bash(rtk git push -f*)",
+      "Bash(rtk git push * --force*)",
+      "Bash(rtk git push * -f*)",
+      "Bash(rtk gh repo delete:*)",
+      "Bash(rtk gh api * -X DELETE*)",
+      "Bash(rtk gh api * --method DELETE*)",
+      "Bash(rtk find * -delete*)",
+      "Bash(rtk find * -exec*)"
     ],
     "defaultMode": "auto",
     "blockWritesOutsideWorkingDirectories": false
@@ -363,6 +372,11 @@
   },
   "spinnerTipsEnabled": false,
   "effortLevel": "high",
+  "modelSettings": {
+    "claude-opus-5-5": {
+      "effortLevel": "high"
+    }
+  },
   "pluginConfigs": {
     "agents-md@builtin": {
       "options": {
@@ -400,5 +414,7 @@
       "Dotfiles are managed by chezmoi; the source directory is ~/.local/share/chezmoi and changes reach the live system only via chezmoi apply"
     ]
   },
-  "voiceEnabled": false
+  "voiceEnabled": false,
+  "bashEditDiffEnabled": true,
+  "autoMemoryEnabled": true
 }
