@@ -98,110 +98,7 @@
       "Bash(sudo rm -rf /)",
       "Bash(sudo rm -rf /*)",
       "Bash(sudo rm -rf ~)",
-      "Bash(sudo rm -rf ~/)",
-      "Edit(**/*.key)",
-      "Edit(**/*.p12)",
-      "Edit(**/*.pem)",
-      "Edit(**/*.pfx)",
-      "Edit(**/.aws/**)",
-      "Edit(**/.azure/**)",
-      "Edit(**/.config/gcloud/**)",
-      "Edit(**/.config/gh/hosts.yml)",
-      "Edit(**/.env*)",
-      "Edit(**/.gem/credentials)",
-      "Edit(**/.git-credentials)",
-      "Edit(**/.kube/**)",
-      "Edit(**/.netrc)",
-      "Edit(**/.npmrc)",
-      "Edit(**/.pypirc)",
-      "Edit(**/.secret*)",
-      "Edit(**/.terraform.d/credentials.tfrc.json)",
-      "Edit(**/.yarnrc.yml)",
-      "Edit(**/Obsidian/journal/**)",
-      "Edit(**/credentials/**)",
-      "Edit(**/id_ed25519)",
-      "Edit(**/id_rsa)",
-      "Edit(**/pip.conf)",
-      "Edit(**/secrets/**)",
-      "Edit(**/vault_password)",
-      "Edit(~/*.gpg)",
-      "Edit(~/.aws/**)",
-      "Edit(~/.azure/**)",
-      "Edit(~/.codex/auth.json)",
-      "Edit(~/.config/exercism/user.json)",
-      "Edit(~/.config/gcloud/**)",
-      "Edit(~/.config/gcx/config.yaml)",
-      "Edit(~/.config/gh/hosts.yml)",
-      "Edit(~/.config/github-copilot/**)",
-      "Edit(~/.config/gws/**)",
-      "Edit(~/.config/op/**)",
-      "Edit(~/.config/pip/pip.conf)",
-      "Edit(~/.config/save-to-spotify/**)",
-      "Edit(~/.config/sops/**)",
-      "Edit(~/.fly/**)",
-      "Edit(~/.gem/credentials)",
-      "Edit(~/.git-credentials)",
-      "Edit(~/.gnupg/**)",
-      "Edit(~/.gpg-agent.conf)",
-      "Edit(~/.kube/**)",
-      "Edit(~/.netrc)",
-      "Edit(~/.npmrc)",
-      "Edit(~/.pi/**/auth.json)",
-      "Edit(~/.pypirc)",
-      "Edit(~/.ssh/**)",
-      "Edit(~/.terraform.d/credentials.tfrc.json)",
-      "Read(**/*.key)",
-      "Read(**/*.p12)",
-      "Read(**/*.pem)",
-      "Read(**/*.pfx)",
-      "Read(**/.aws/**)",
-      "Read(**/.azure/**)",
-      "Read(**/.config/gcloud/**)",
-      "Read(**/.config/gh/hosts.yml)",
-      "Read(**/.env*)",
-      "Read(**/.gem/credentials)",
-      "Read(**/.git-credentials)",
-      "Read(**/.kube/**)",
-      "Read(**/.netrc)",
-      "Read(**/.npmrc)",
-      "Read(**/.pypirc)",
-      "Read(**/.secret*)",
-      "Read(**/.ssh/**)",
-      "Read(**/.terraform.d/credentials.tfrc.json)",
-      "Read(**/.yarnrc.yml)",
-      "Read(**/Obsidian/journal/**)",
-      "Read(**/credentials/**)",
-      "Read(**/id_ed25519)",
-      "Read(**/id_rsa)",
-      "Read(**/pip.conf)",
-      "Read(**/secrets/**)",
-      "Read(**/vault_password)",
-      "Read(~/*.gpg)",
-      "Read(~/.aws/**)",
-      "Read(~/.azure/**)",
-      "Read(~/.codex/auth.json)",
-      "Read(~/.config/exercism/user.json)",
-      "Read(~/.config/gcloud/**)",
-      "Read(~/.config/gcx/config.yaml)",
-      "Read(~/.config/gh/hosts.yml)",
-      "Read(~/.config/github-copilot/**)",
-      "Read(~/.config/gws/**)",
-      "Read(~/.config/op/**)",
-      "Read(~/.config/pip/pip.conf)",
-      "Read(~/.config/save-to-spotify/**)",
-      "Read(~/.config/sops/**)",
-      "Read(~/.fly/**)",
-      "Read(~/.gem/credentials)",
-      "Read(~/.git-credentials)",
-      "Read(~/.gnupg/**)",
-      "Read(~/.gpg-agent.conf)",
-      "Read(~/.kube/**)",
-      "Read(~/.netrc)",
-      "Read(~/.npmrc)",
-      "Read(~/.pi/**/auth.json)",
-      "Read(~/.pypirc)",
-      "Read(~/.ssh/**)",
-      "Read(~/.terraform.d/credentials.tfrc.json)"
+      "Bash(sudo rm -rf ~/)"
     ],
     "ask": [
       "Bash(git push --force*)",
@@ -249,6 +146,11 @@
           {
             "type": "command",
             "command": "rtk hook claude"
+          },
+          {
+            "type": "command",
+            "command": "node ~/.claude/hooks/guardrails.mjs",
+            "timeout": 10
           }
         ]
       }
@@ -268,7 +170,8 @@
   "worktree": {
     "symlinkDirectories": [
       "node_modules"
-    ]
+    ],
+    "baseRef": "fresh"
   },
   "statusLine": {
     "type": "command",
@@ -315,7 +218,8 @@
         "registry.npmjs.org"
       ],
       "allowUnixSockets": [
-        "~/.config/colima/default/docker.sock"
+        "~/.config/colima/default/docker.sock",
+        "~/Library/Application Support/rex/server.sock"
       ]
     },
     "filesystem": {
@@ -365,16 +269,35 @@
       "docker compose *",
       "gh *",
       "git push *",
+      "git commit *",
+      "git rebase *",
+      "git merge *",
+      "git cherry-pick *",
+      "git revert *",
+      "git tag *",
       "git fetch *",
       "git pull *",
-      "git clone *"
+      "git clone *",
+      "rtk docker *",
+      "rtk docker compose *",
+      "rtk gh *",
+      "rtk git push *",
+      "rtk git commit *",
+      "rtk git rebase *",
+      "rtk git merge *",
+      "rtk git cherry-pick *",
+      "rtk git revert *",
+      "rtk git tag *",
+      "rtk git fetch *",
+      "rtk git pull *",
+      "rtk git clone *"
     ]
   },
   "spinnerTipsEnabled": false,
-  "effortLevel": "high",
+  "effortLevel": "medium",
   "modelSettings": {
     "claude-opus-5-5": {
-      "effortLevel": "high"
+      "effortLevel": "medium"
     }
   },
   "pluginConfigs": {
@@ -406,12 +329,6 @@
       "$defaults",
       "Never erase, partition, reformat, or wipe disks, APFS containers, volumes, or snapshots (diskutil erase/partition/delete, mkfs, newfs, dd to a device)",
       "Never recursively delete the home directory, the filesystem root, ~/Code, or ~/.local/share/chezmoi"
-    ],
-    "environment": [
-      "$defaults",
-      "Personal macOS development machine owned by Joe Lazar. Primary use: software development (Go, TypeScript, shell)",
-      "Source control: github.com/joelazar and all repos under it",
-      "Dotfiles are managed by chezmoi; the source directory is ~/.local/share/chezmoi and changes reach the live system only via chezmoi apply"
     ]
   },
   "voiceEnabled": false,

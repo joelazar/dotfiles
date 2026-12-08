@@ -2,13 +2,13 @@
 description: Rework every code comment across the whole codebase
 argument-hint: "[path]"
 ---
-Rework every code comment across `$ARGUMENTS` (the whole repository if empty). Keep the comments a future reader (human or agent) needs, rewrite each one that misses the bar below, and delete the rest. Edit comments only; code behaviour stays identical.
+{{ if eq .agent "claude" }}Rework every code comment across `$ARGUMENTS` (the whole repository if empty). Keep the comments a future reader (human or agent) needs, rewrite each one that misses the bar below, and delete the rest. Edit comments only; code behaviour stays identical.{{ else }}Rework every code comment across `${1:-the whole repository}`. Keep the comments a future reader (human or agent) needs, rewrite each one that misses the bar below, and delete the rest. Edit comments only; code behaviour stays identical.{{ end }}
 
 ## Scope
 
 0. Read the project's AGENTS.md or CONTRIBUTING for comment conventions. Where they differ from this prompt, follow them.
 1. Check `git status`. If the tree is dirty, stop and ask me to commit or stash first, so this cleanup stays its own diff.
-2. Files: `git ls-files $ARGUMENTS` (`.` if empty). Skip generated, vendored, lock, and fixture files.
+{{ if eq .agent "claude" }}2. Files: `git ls-files $ARGUMENTS` (`.` if empty). Skip generated, vendored, lock, and fixture files.{{ else }}2. Files: `git ls-files ${1:-.}`. Skip generated, vendored, lock, and fixture files.{{ end }}
 3. Work one top-level directory at a time. Finish a directory before starting the next, and keep a running list of which ones are done.
 
 ## Keep

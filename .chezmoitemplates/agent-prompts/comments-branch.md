@@ -7,7 +7,7 @@ Clean up the code comments this branch adds or changes. Keep the comments a futu
 ## Scope
 
 0. Read the project's AGENTS.md or CONTRIBUTING for comment conventions. Where they differ from this prompt, follow them.
-1. Base: the merge-base of `HEAD` and `origin/HEAD` (fall back to `main` or `master`) (or `$ARGUMENTS` if given).
+{{ if eq .agent "claude" }}1. Base: the merge-base of `HEAD` and `origin/HEAD` (fall back to `main` or `master`) (or `$ARGUMENTS` if given).{{ else }}1. Base: ${1:-the merge-base of `HEAD` and `origin/HEAD` (fall back to `main` or `master`)}.{{ end }}
 2. Files: `git diff --name-only <base>...HEAD` plus uncommitted changes. Skip generated, vendored, and lock files.
 3. Comments in scope: every comment on a line the branch added or changed, including docstrings. Read the surrounding function to judge each one.
 

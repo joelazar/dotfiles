@@ -1,11 +1,30 @@
 #!/bin/bash
-# Renders ~/.claude/settings.json from settings.base.json, keeping local-only
-# keys (deniedMcpServers) from the live file so they stay out of the repo.
+# Renders ~/.claude/settings.json from settings.base.json. Shared with pi:
+# - Read()/Edit() deny rules come from pi's guardrails policies
+#   (noAccess -> Read+Edit, readOnly -> Edit), so one file lists protected paths.
+# - autoMode.environment comes from pi's live ~/.pi/agent/guardrails-classifier.json,
+#   which stays out of the repo because it describes the employer's infrastructure.
+# Keeps local-only keys (deniedMcpServers) from the live file so they stay out of the repo.
 set -euo pipefail
 
 current=$(cat)
 [ -n "$current" ] || current='{}'
 
+classifier="$HOME/.pi/agent/guardrails-classifier.json"
+environment='[]'
+[ -f "$classifier" ] && environment=$(jq '.environment // []' "$classifier")
+
+src="$CHEZMOI_SOURCE_DIR"
 jq --argjson cur "$current" \
-  '. + ($cur | with_entries(select(.key == "deniedMcpServers")))' \
-  "$CHEZMOI_SOURCE_DIR/dot_claude/settings.base.json"
+  --slurpfile guard "$src/dot_pi/private_agent/extensions/guardrails.json" \
+  --argjson environment "$environment" '
+  def claude_path: if test("/") then . else "**/" + . end;
+  def paths(protections):
+    [$guard[0].policies.rules[]
+      | select(.enabled != false and (.protection as $p | protections | index($p)))
+      | .patterns[] | select(.regex != true) | .pattern | claude_path] | unique;
+  .permissions.deny += ([paths(["noAccess", "readOnly"])[] | "Edit(\(.))"]
+                      + [paths(["noAccess"])[] | "Read(\(.))"])
+  | .autoMode.environment = (["$defaults"] + $environment)
+  | . + ($cur | with_entries(select(.key == "deniedMcpServers")))
+' "$src/dot_claude/settings.base.json"

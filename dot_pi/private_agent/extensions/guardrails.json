@@ -96,6 +96,9 @@
             "pattern": "**/vault_password"
           },
           {
+            "pattern": "**/.ssh/**"
+          },
+          {
             "pattern": "~/.aws/**"
           },
           {

@@ -1,0 +1,123 @@
+#!/usr/bin/env bash
+# claude-rex: Rex helpers behind Claude Code's /lazygit, /nvim, /tuicr and
+# /split-fork commands, ported from pi-lazygit, pi-nvim, pi-tuicr and split-fork.
+#
+#   claude-rex overlay lazygit|nvim      full-window floating layer over this tab
+#   claude-rex tuicr [tuicr args...]     tuicr in a new tab; prints new comments
+#   claude-rex fork SESSION_ID [tab|split]
+set -euo pipefail
+
+die() {
+  printf 'claude-rex: %s\n' "$*" >&2
+  exit 1
+}
+
+require_rex() {
+  [[ -n "${REX_BLOCK:-}" ]] || die "not inside a Rex terminal (REX_BLOCK is unset)"
+  command -v rex >/dev/null || die "rex is not on PATH"
+}
+
+require_tool() {
+  command -v "$1" >/dev/null || die "$1 is not on PATH"
+}
+
+# open_layer LABEL COMMAND... : run COMMAND in a full-window layer in this session.
+open_layer() {
+  local label=$1 layer
+  shift
+  layer=$(jq -cn --arg label "$label" --arg cwd "$PWD" \
+    '{bounds: [0, 0, 1, 1], focus: true,
+      layout: {block: {flavor: "com.superlogical.terminal.shell", label: $label,
+                       options: {command: $ARGS.positional, cwd: $cwd}}}}' \
+    --args "$@")
+  rex api call -s "$REX_BLOCK" session.new_layer "$layer" >/dev/null
+  printf 'Opened %s in a Rex overlay.\n' "$label"
+}
+
+repo_is_dirty() {
+  [[ -n "$(git status --porcelain 2>/dev/null | head -n 1)" ]]
+}
+
+overlay() {
+  require_rex
+  case "${1:-}" in
+  lazygit)
+    require_tool lazygit
+    open_layer lazygit lazygit
+    ;;
+  nvim)
+    require_tool nvim
+    if repo_is_dirty; then
+      open_layer nvim nvim -c 'lua Snacks.picker.git_status()'
+    else
+      open_layer nvim nvim
+    fi
+    ;;
+  *) die "usage: claude-rex overlay lazygit|nvim" ;;
+  esac
+}
+
+# all_tuicr_comments: every persisted tuicr comment for this repo, as one JSON array.
+all_tuicr_comments() {
+  local sessions
+  sessions=$(tuicr review list --all 2>/dev/null || echo '[]')
+  jq -r '.[] | select(.comment_count > 0) | .path' <<<"$sessions" |
+    while IFS= read -r path; do
+      tuicr review comments --session "$path" 2>/dev/null || echo '[]'
+    done | jq -s 'add // []'
+}
+
+tuicr_review() {
+  require_rex
+  require_tool tuicr
+  local before after
+  before=$(all_tuicr_comments)
+  rex run -s "$REX_BLOCK" -c "$PWD" --label tuicr --wait -- tuicr "$@" >/dev/null ||
+    die "tuicr exited with an error"
+  after=$(all_tuicr_comments)
+  jq -r --argjson before "$before" '
+    ($before | map(.id)) as $old
+    | map(select(.id as $id | $old | index($id) | not))
+    | if length == 0 then "No new tuicr comments."
+      else "Joe reviewed the changes in tuicr. Address these comments:\n\n" + (
+        to_entries | map(
+          .key as $i | .value
+          | (.location // .path) as $anchor
+          | (if (.comment_type // "none") != "none" then " [" + (.comment_type | ascii_upcase) + "]" else "" end) as $type
+          | (.content | gsub("^\\s+|\\s+$"; "") | gsub("\n+"; " ")) as $body
+          | if $anchor then "\($i + 1). `\($anchor)`\($type) - \($body)"
+            else "\($i + 1).\($type) - \($body)" end
+        ) | join("\n"))
+      end' <<<"$after"
+}
+
+fork_session() {
+  require_rex
+  local id=${1:-} mode=${2:-tab}
+  local -a claude_cmd=(claude)
+  if [[ "$id" =~ ^[0-9a-fA-F-]{36}$ ]]; then
+    claude_cmd+=(--resume "$id")
+  else
+    claude_cmd+=(--continue)
+  fi
+  claude_cmd+=(--fork-session)
+  case "$mode" in
+  split) rex split -s "$REX_BLOCK" -b "$REX_BLOCK" --split=right -c "$PWD" --interactive -- "${claude_cmd[@]}" >/dev/null ;;
+  tab) rex window new -s "$REX_BLOCK" -c "$PWD" --interactive -- "${claude_cmd[@]}" >/dev/null ;;
+  *) die "usage: claude-rex fork SESSION_ID [tab|split]" ;;
+  esac
+  printf 'Forked this session into a new Rex %s.\n' "$mode"
+}
+
+main() {
+  local sub=${1:-}
+  shift || true
+  case "$sub" in
+  overlay) overlay "$@" ;;
+  tuicr) tuicr_review "$@" ;;
+  fork) fork_session "$@" ;;
+  *) die "usage: claude-rex overlay|tuicr|fork ..." ;;
+  esac
+}
+
+main "$@"

@@ -15,6 +15,7 @@ bootstrap.sh
 
 .pi/agent/sessions
 .pi/agent/auth.json
+.pi/agent/guardrails-classifier.json
 .pi/agent/pi-fff/
 .git
 .editorconfig

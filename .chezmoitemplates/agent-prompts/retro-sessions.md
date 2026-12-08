@@ -5,7 +5,7 @@ argument-hint: "[focus, default: navigation and stale docs]"
 Focus: $ARGUMENTS
 If empty: read my last 20 coding agent sessions in this repo and find ways to make it easier to navigate. Find where agents took too long to find relevant information, or relied on out-of-date docs.
 
-Sessions for this repo live in `~/.pi/agent/sessions/--<cwd without the leading /, other / replaced by ->--/`. Pick the newest 20, skipping the current one. They are JSONL; read them with `jq`/`rg`, do not dump whole files.
+{{ if eq .agent "claude" }}Sessions for this repo live in `~/.claude/projects/<cwd with / and . replaced by ->/`. Pick the newest 20, skipping the current one. They are JSONL; read them with `jq`/`rg`, do not dump whole files.{{ else }}Sessions for this repo live in `~/.pi/agent/sessions/--<cwd without the leading /, other / replaced by ->--/`. Pick the newest 20, skipping the current one. They are JSONL; read them with `jq`/`rg`, do not dump whole files.{{ end }}
 
 For each session, find the struggles: long search chains before the right file, reads of docs that turned out wrong or stale, repeated mistakes, expensive tool calls, information the agent could not reach.
 
