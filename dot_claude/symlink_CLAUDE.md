@@ -1,1 +1,1 @@
-/Users/joelazar/.pi/agent/AGENTS.md
+/Users/joelazar/Code/joelazar/agents-md/files/claude.md
