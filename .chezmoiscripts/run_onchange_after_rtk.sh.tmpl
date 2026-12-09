@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Install rtk's own command-rewrite hook for the agents that use it:
+#   Claude Code  PreToolUse `rtk hook claude` in ~/.claude/settings.json (kept by modify_private_settings.json)
+#   OpenCode     ~/.config/opencode/plugins/rtk.ts
+# rtk generates these and updates them with its version, so they aren't kept in this repo.
+# pi uses pi-extensions/extensions/rtk instead, which leaves piped commands alone.
+#
+# `--hook-only --no-patch` installs only the hooks. The instructions that explain rtk output come from
+# one template, .chezmoitemplates/rtk.md, deployed per agent: ~/.claude/RTK.md (@-included by CLAUDE.md),
+# ~/.pi/agent/APPEND_SYSTEM.md and ~/.config/opencode/RTK.md (opencode.jsonc `instructions`). Without
+# the flags rtk writes its own RTK.md and edits CLAUDE.md, a symlink into agents-md.
+#
+# Re-runs when this script or the rtk version changes: {{ output "sh" "-c" "rtk --version 2>/dev/null || echo missing" | trim }}
+
+set -euo pipefail
+
+if ! command -v rtk >/dev/null 2>&1; then
+    echo "==> rtk not installed, skipping agent hooks"
+    exit 0
+fi
+
+install_hook() {
+    local -r name="$1"
+    shift
+    echo "==> Installing rtk hook for $name"
+    rtk init --global --hook-only --no-patch "$@"
+}
+
+install_hook "Claude Code" --agent claude
+install_hook "OpenCode" --opencode

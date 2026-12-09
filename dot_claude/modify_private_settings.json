@@ -5,6 +5,8 @@
 # - autoMode.environment comes from pi's live ~/.pi/agent/guardrails-classifier.json,
 #   which stays out of the repo because it describes the employer's infrastructure.
 # Keeps local-only keys (deniedMcpServers) from the live file so they stay out of the repo.
+# Keeps rtk's PreToolUse hook (`rtk hook ...`) from the live file: rtk installs it for Claude Code and OpenCode
+# (.chezmoiscripts/run_onchange_after_rtk.sh), so it isn't listed in settings.base.json.
 set -euo pipefail
 
 current=$(cat)
@@ -27,4 +29,7 @@ jq --argjson cur "$current" \
                       + [paths(["noAccess"])[] | "Read(\(.))"])
   | .autoMode.environment = (["$defaults"] + $environment)
   | . + ($cur | with_entries(select(.key == "deniedMcpServers")))
+  | def rtk_hook: (.command // "") | startswith("rtk hook ");
+    ([$cur.hooks.PreToolUse // [] | .[] | select(any(.hooks[]?; rtk_hook)) | .hooks |= map(select(rtk_hook))]) as $rtk
+  | .hooks.PreToolUse = $rtk + (.hooks.PreToolUse // [])
 ' "$src/dot_claude/settings.base.json"

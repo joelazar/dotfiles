@@ -145,10 +145,6 @@
         "hooks": [
           {
             "type": "command",
-            "command": "rtk hook claude"
-          },
-          {
-            "type": "command",
             "command": "node ~/.claude/hooks/guardrails.mjs",
             "timeout": 10
           }
