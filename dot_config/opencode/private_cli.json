@@ -1,0 +1,24 @@
+{
+  "$schema": "https://opencode.ai/v2/cli.json",
+  "theme": {
+    "name": "catppuccin",
+    "mode": "dark"
+  },
+  "plugins": [
+    "./tui-plugins/lazygit"
+  ],
+  "session": {
+    "sidebar": "hide",
+    "markdown": "rendered",
+    "verbosity": "medium",
+    "new_location": "launch"
+  },
+  "terminal": {
+    "copy": "manual"
+  },
+  "tabs": {
+    "layout": "horizontal",
+    "indicators": "status",
+    "mode": "off"
+  }
+}
