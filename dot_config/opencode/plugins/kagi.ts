@@ -1,5 +1,5 @@
 // Kagi through the local `kagi` CLI (subscriber session, ~/.kagi.toml), ported from pi's web-tools.
-// - registers a "kagi" websearch provider and makes it the default for the built-in `websearch` tool
+// - registers a "kagi" websearch provider (the default is claude-agent, see opencode.jsonc `websearch`)
 // - adds a `kagi_summarize` tool (subscriber Universal Summarizer)
 import { execFile } from "node:child_process"
 import { existsSync } from "node:fs"
@@ -103,7 +103,6 @@ export default {
             ),
           ),
       })
-      editor.default.set("kagi")
     })
 
     await ctx.tool.transform((editor: any) => {
