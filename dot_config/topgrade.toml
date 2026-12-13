@@ -2,7 +2,7 @@
 # Cache sudo credentials up front so the run isn't blocked mid-way
 pre_sudo = true
 assume_yes = true
-no_retry = true
+ask_retry = false
 cleanup = true
 disable = ["chezmoi", "containers", "antigravity_cli"]
 ignore_failures = ["git_repos"]
