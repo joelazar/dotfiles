@@ -49,7 +49,7 @@ ya pkg upgrade
 step "rex"
 # Upgrading restarts the server, which ends every session in it.
 before=$(rex version 2>/dev/null || true)
-curl -fsSL https://pkgs.superlogical.com/rex/install.sh | sh -s -- --user
+curl -fsSL https://pkgs.superlogical.com/rex/install.sh | sh -s -- --user --channel stable
 if [ "$(rex version 2>/dev/null || true)" != "$before" ]; then
     systemctl --user restart rex.service
 fi

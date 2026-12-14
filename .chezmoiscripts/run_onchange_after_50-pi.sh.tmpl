@@ -9,7 +9,20 @@ export PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:$PATH"
 # defaults instead of prompting.
 command -v pi >/dev/null || curl -fsSL https://pi.dev/install.sh | setsid -w sh
 
+keep=()
 {{ range includeTemplate "pi-packages" . | fromJson -}}
-pi install {{ if kindIs "string" . }}{{ . | quote }}{{ else }}{{ .source | quote }}{{ end }} >/dev/null
-{{ end -}}
+{{   $source := . }}{{ if not (kindIs "string" .) }}{{ $source = .source }}{{ end -}}
+pi install {{ $source | quote }} >/dev/null
+keep+=({{ trimPrefix "git:" $source | quote }})
+{{ end }}
+# settings.json lists only these, so any other checkout is left over from a
+# removed package. The template emits only git: sources, so npm/ is all stale.
+git_dir="$HOME/.pi/agent/git"
+for dir in "$git_dir"/*/*/*; do
+    [ -d "$dir" ] || continue
+    rel="${dir#"$git_dir/"}"
+    [[ " ${keep[*]} " == *" $rel "* ]] || rm -rf "$dir"
+done
+find "$git_dir" -mindepth 1 -type d -empty -delete
+rm -rf "$HOME/.pi/agent/npm"
 {{ end -}}
