@@ -1,6 +1,6 @@
 # Codex on a devbox: headless, no desktop app, model served by the exe.dev
 # LLM gateway so no OpenAI key ever lands on this VM.
-model                  = "gpt-5.6-luna"
+model                  = "gpt-6-luna"
 model_reasoning_effort = "low"
 approval_policy        = "on-request"
 personality            = "friendly"
