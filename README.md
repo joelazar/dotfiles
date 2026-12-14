@@ -136,7 +136,7 @@ The config in [`dot_pi/agent/`](dot_pi/agent/) includes:
 
 - Catppuccin Mocha theme in [`dot_pi/agent/themes/`](dot_pi/agent/themes/)
 - local model definitions in [`dot_pi/agent/models.json`](dot_pi/agent/models.json)
-- guardrails for secrets, sensitive files, and permissions in [`dot_pi/agent/extensions/guardrails.json`](dot_pi/agent/extensions/guardrails.json)
+- guardrails for secrets, sensitive files, and permissions in [`dot_pi/private_agent/extensions/guardrails.json.tmpl`](dot_pi/private_agent/extensions/guardrails.json.tmpl)
 - tracked agent settings in [`dot_pi/agent/private_settings.json`](dot_pi/agent/private_settings.json)
 
 Models cycle forward with `ctrl+space` via [`dot_pi/agent/keybindings.json`](dot_pi/agent/keybindings.json). The enabled set lives in `enabledModels` in the managed settings.
@@ -156,7 +156,7 @@ The `packages` list pulls in standalone packages:
 - [joelazar/pi-copy-block](https://github.com/joelazar/pi-copy-block), copy a code block out of the last reply
 - third-party: `pi-guardrails`, `visual-explainer`, `pi-claude-code-use`, `session-recall`, and `i-have-adhd`
 
-Only [`dot_pi/agent/extensions/guardrails.json`](dot_pi/agent/extensions/guardrails.json) stays here, since it configures the third-party `pi-guardrails` package rather than an extension of mine.
+Only [`dot_pi/private_agent/extensions/guardrails.json.tmpl`](dot_pi/private_agent/extensions/guardrails.json.tmpl) stays here, since it configures the third-party `pi-guardrails` package rather than an extension of mine.
 
 ### Agent skills 🎯
 
