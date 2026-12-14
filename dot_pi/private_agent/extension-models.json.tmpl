@@ -1,0 +1,41 @@
+{{- if eq .profile "mac" -}}
+{
+  "fast": [
+    "claude-code/claude-haiku-5-5",
+    "anthropic/claude-haiku-5-5",
+    "current"
+  ],
+  "smart": [
+    "claude-code/claude-opus-5-5",
+    "anthropic/claude-opus-5-5",
+    "anthropic/claude-sonnet-5-5"
+  ]
+}
+{{- else if eq .profile "exe" -}}
+{
+  "fast": [
+    "exe-dev-anthropic/claude-haiku-5-5@llm",
+    "exe-dev-fireworks/accounts/fireworks/models/deepseek-v4p1-flash-1017@llm",
+    "exe-dev-fireworks/accounts/fireworks/models/glm-5p3-flash@llm",
+    "current"
+  ],
+  "smart": [
+    "exe-dev-openai/gpt-6.1-sol@llm",
+    "exe-dev-anthropic/claude-opus-5-5@llm",
+    "exe-dev-fireworks/accounts/fireworks/models/deepseek-v4p1-flash-1017@llm",
+    "exe-dev-fireworks/accounts/fireworks/models/glm-5p3@llm",
+    "current"
+  ]
+}
+{{- else if eq .profile "deck" -}}
+{
+  "fast": [
+    "openrouter/deepseek/deepseek-v4.1-flash-1017",
+    "current"
+  ],
+  "smart": [
+    "openrouter/moonshotai/kimi-k3.1-pro",
+    "current"
+  ]
+}
+{{- end }}

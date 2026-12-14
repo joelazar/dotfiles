@@ -1,3 +1,4 @@
+{{- if eq .profile "mac" -}}
 #!/usr/bin/env bash
 # Configure CleanShot X preferences.
 #
@@ -78,3 +79,4 @@ if [ "$WAS_RUNNING" -eq 1 ]; then
 fi
 
 echo "==> CleanShot X configuration complete"
+{{ end -}}

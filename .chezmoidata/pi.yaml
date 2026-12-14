@@ -1,0 +1,70 @@
+# pi settings. piPackages is the one package list for every profile, turned
+# into each profile's settings.json "packages" by .chezmoitemplates/pi-packages:
+# the Mac loads joelazar/* from its checkouts under ~/Code, every other source
+# and every Linux box goes through git:. The pi block holds what differs per profile.
+piPackages:
+  # Need the claude CLI and a subscription login, which the Linux boxes lack;
+  # pi-claude-code-use is also private.
+  - repo: joelazar/pi-claude-code
+    macOnly: true
+  - repo: joelazar/pi-claude-code-use
+    macOnly: true
+  - repo: joelazar/pi-copy-block
+  - repo: joelazar/pi-extensions
+    # pr-create needs gh, which the Linux boxes do not have.
+    linuxExtensions:
+      - "!extensions/pr-create/index.ts"
+  - repo: joelazar/pi-guardrails
+  - repo: joelazar/pi-lazygit
+  - repo: joelazar/pi-nvim
+  - repo: joelazar/pi-review
+  # tuicr is not installed on the Linux boxes.
+  - repo: joelazar/pi-tuicr
+    macOnly: true
+  - repo: ayghri/i-have-adhd
+  - repo: DietrichGebert/ponytail
+  - repo: dimk90/pi-context-view
+
+pi:
+  mac:
+    sessionShareDestination: gist
+    enabledModels:
+      - anthropic/claude-haiku-5-5
+      - anthropic/claude-sonnet-5-5
+      - anthropic/claude-opus-5-5
+      - anthropic/claude-fable-5-2
+      - claude-code/claude-haiku-5-5
+      - claude-code/claude-sonnet-5-5
+      - claude-code/claude-opus-5-5
+      - claude-code/claude-fable-5-2
+      - openai/gpt-6-luna
+      - openrouter/deepseek/deepseek-v4.1-flash
+      - omlx/Qwen4-35B-A3B-oQ4e-mtp
+    defaultThinkingLevel: medium
+    defaultProvider: claude-code
+    defaultModel: claude-opus-5-5
+    cacheWarming: idle
+    extensions:
+      - builtin:llama.cpp
+
+  # exe.dev's gateway: no API keys on the box. The exe-dev-* providers come
+  # from ~/.pi/agent/extensions/exe-dev, cloned by run_onchange_before_clone-repos.
+  exe:
+    enabledModels:
+      - exe-dev-fireworks/accounts/fireworks/models/deepseek-v4p1-flash-1017@llm
+      - exe-dev-openai/gpt-6.1-sol@llm
+      - exe-dev-anthropic/claude-haiku-5-5@llm
+      - exe-dev-anthropic/claude-opus-5-5@llm
+      - exe-dev-anthropic/claude-sonnet-5-5@llm
+    defaultThinkingLevel: high
+    defaultProvider: exe-dev-fireworks
+    defaultModel: accounts/fireworks/models/deepseek-v4p1-flash-1017@llm
+
+  # OpenRouter key from `/login openrouter`, kept in ~/.pi/agent/auth.json.
+  deck:
+    enabledModels:
+      - openrouter/deepseek/deepseek-v4.1-flash-1017
+      - openrouter/moonshotai/kimi-k3.1-pro
+    defaultThinkingLevel: high
+    defaultProvider: openrouter
+    defaultModel: deepseek/deepseek-v4.1-flash-1017

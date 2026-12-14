@@ -103,61 +103,6 @@ setup_github_cli() {
     fi
 }
 
-install_yazi_plugins() {
-    local -a plugin_list=("${@}")
-
-    if cmd_exists "yazi"; then
-        echo ""
-        print_in_purple "📁 Installing Yazi plugins"
-
-        # Make sure yazi config directory exists
-        mkdir -p ~/.config/yazi/flavors
-
-        # Get list of installed plugins
-        installed_plugins=$(ya pkg list 2>/dev/null | awk '{print $1}')
-
-        for plugin in "${plugin_list[@]}"; do
-            # Declare and assign separately to avoid masking return values
-            local plugin_name
-            plugin_name=$(echo "$plugin" | cut -d: -f2 2>/dev/null || echo "$plugin" | cut -d/ -f2)
-            if ! echo "$installed_plugins" | grep -q "$plugin_name"; then
-                execute "ya pkg add $plugin" "Yazi $plugin_name plugin"
-            else
-                print_success "Yazi $plugin_name plugin already installed"
-            fi
-        done
-
-        # Install theme if not already present
-        if [ ! -d "$HOME/.config/yazi/flavors/catppuccin-mocha.yazi" ]; then
-            execute "git clone https://github.com/yazi-rs/flavors.git /tmp/yazi-flavors-clone && cp -R /tmp/yazi-flavors-clone/catppuccin-mocha.yazi ~/.config/yazi/flavors/ && rm -rf /tmp/yazi-flavors-clone" "Yazi Catppuccin Mocha theme"
-        else
-            print_success "Yazi Catppuccin Mocha theme already installed"
-        fi
-        # Clean up old tokyo-night theme
-        if [ -d "$HOME/.config/yazi/flavors/tokyo-night.yazi" ]; then
-            rm -rf "$HOME/.config/yazi/flavors/tokyo-night.yazi"
-            print_success "Removed old Yazi Tokyo Night theme"
-        fi
-    else
-        print_warning "Yazi not installed. Skipping Yazi plugins installation."
-        print_warning "Install Yazi first with 'brew install yazi' and re-run this script."
-    fi
-}
-
-install_fish_plugin() {
-    declare -r PACKAGEPATH="$1"
-    declare -r PACKAGENAME="$2"
-
-    execute "fish -c \"fisher install $PACKAGEPATH\"" "$PACKAGENAME"
-}
-
-install_go_package() {
-    declare -r PACKAGEPATH="$1"
-    declare -r PACKAGENAME="$2"
-
-    execute "go install $PACKAGEPATH" "$PACKAGENAME"
-}
-
 install_bun_package() {
     declare -r PACKAGENAME="$1"
 

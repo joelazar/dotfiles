@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Install yazi plugins and the Catppuccin flavor theme.toml refers to.
+# Re-runs whenever this list changes; `ya pkg upgrade` moves them later.
+set -euo pipefail
+{{- if ne .profile "mac" }}
+export PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:$PATH"
+{{- end }}
+
+PACKAGES=(
+    yazi-rs/plugins:toggle-pane
+    yazi-rs/plugins:smart-filter
+    yazi-rs/plugins:diff
+    yazi-rs/plugins:git
+    yazi-rs/plugins:smart-enter
+    ndtoan96/ouch
+    lpnh/fr
+    yazi-rs/flavors:catppuccin-mocha
+)
+
+if ! command -v ya >/dev/null; then
+    echo "==> yazi not installed, skipping yazi plugins"
+    exit 0
+fi
+
+YAZI_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/yazi"
+
+for package in "${PACKAGES[@]}"; do
+    name="${package##*[:/]}"
+    kind=plugins
+    [[ $package == */flavors:* ]] && kind=flavors
+    [ -d "$YAZI_DIR/$kind/$name.yazi" ] && continue
+    echo "==> ya pkg add $package"
+    ya pkg add "$package"
+done

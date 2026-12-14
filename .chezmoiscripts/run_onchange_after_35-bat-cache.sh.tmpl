@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# bat only sees themes in ~/.config/bat/themes after a cache rebuild.
+# theme hash: {{ include "dot_config/bat/themes/Catppuccin Mocha.tmTheme" | sha256sum }}
+set -euo pipefail
+{{- if ne .profile "mac" }}
+export PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:$PATH"
+{{- end }}
+
+if ! command -v bat >/dev/null; then
+    echo "==> bat not installed, skipping its cache"
+    exit 0
+fi
+
+bat cache --build >/dev/null

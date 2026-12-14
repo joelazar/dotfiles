@@ -1,0 +1,39 @@
+{{ if eq .profile "mac" -}}
+[settings]
+idiomatic_version_file_enable_tools = ["node"]
+auto_install = true
+trusted_config_paths = ["~/Code/onomondo", "~/Code/joelazar"]
+# Use Homebrew's uv outside projects that pin one; a uv shim with no global
+# version errors instead of falling back (e.g. `brew bundle dump` runs `uv tool list`)
+shims.exclude = ["uv", "uvx"]
+
+[tools]
+node = "26"
+{{- else -}}
+# Every user-space tool on the Linux boxes. All of it lives under $HOME, which
+# is what survives SteamOS updates.
+[settings]
+idiomatic_version_file_enable_tools = ["node"]
+trusted_config_paths = ["~/Code/joelazar"]
+
+[tools]
+node = "26"
+# Bare `neovim` resolves to vfox:, which needs a plugin.
+"aqua:neovim/neovim" = "latest"
+"github:fish-shell/fish-shell" = "latest"
+starship = "latest"
+yazi = "latest"
+lazygit = "latest"
+delta = "latest"
+bat = "latest"
+ripgrep = "latest"
+fd = "latest"
+fzf = "latest"
+btop = "latest"
+# Archive previews and compression in yazi.
+"github:ouch-org/ouch" = { version = "latest", matching = "unknown-linux-musl.tar.gz" }
+# pi's websearch shells out to it; `kagi auth` keeps the token in ~/.config/kagi-cli.
+# pi-extensions' rtk extension rewrites shell commands through it.
+"aqua:rtk-ai/rtk" = "latest"
+"github:Microck/kagi-cli" = { version = "latest", matching = "unknown-linux-gnu.tar.gz" }
+{{- end }}

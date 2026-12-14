@@ -1,3 +1,4 @@
+{{- if eq .profile "mac" -}}
 #!/bin/bash
 
 . "{{ joinPath .chezmoi.sourceDir "scripts/utils" }}"
@@ -226,3 +227,4 @@ if answer_is_yes; then
 else
     show_message "👍 Remember to restart later to apply all changes!" "$CYAN"
 fi
+{{ end -}}

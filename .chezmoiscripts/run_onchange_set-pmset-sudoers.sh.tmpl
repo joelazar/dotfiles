@@ -1,3 +1,4 @@
+{{- if eq .profile "mac" -}}
 #!/usr/bin/env bash
 # Install a sudoers rule allowing passwordless `pmset -a disablesleep`.
 #
@@ -32,3 +33,4 @@ fi
 echo "==> Installing pmset sudoers rule to $SUDOERS_FILE"
 sudo install -m 0440 -o root -g wheel "$TMP_FILE" "$SUDOERS_FILE"
 echo "==> pmset sudoers rule installed"
+{{ end -}}

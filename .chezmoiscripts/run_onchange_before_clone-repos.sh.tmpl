@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Clone my own repos to ~/Code/joelazar/<repo>.
+# Clone my own repos to ~/Code/joelazar/<repo>, plus exe.dev's pi extension on exe.
 # Symlinks managed by chezmoi point into these checkouts:
-#   ~/.config/nvim  -> ~/Code/joelazar/nvim-config  (dot_config/symlink_nvim.tmpl)
+#   ~/.config/nvim  -> ~/Code/joelazar/nvim-config  (dot_config/symlink_nvim.tmpl, Mac only)
 #   ~/.agents/skills -> ~/Code/joelazar/skills       (dot_agents/symlink_skills.tmpl)
 # Runs before chezmoi creates the symlinks, and again whenever this list changes.
 
@@ -9,25 +9,45 @@ set -euo pipefail
 
 CODE_DIR="{{ .chezmoi.homeDir }}/Code/joelazar"
 
+{{ if eq .profile "mac" -}}
+REMOTE="git@github.com:joelazar"
 REPOS=(
     nvim-config
     skills
 )
+{{- else -}}
+# No GitHub SSH key on the Linux boxes; these repos are public.
+REMOTE="https://github.com/joelazar"
+REPOS=(
+    skills
+)
+{{- end }}
 
 clone_repo() {
-    local repo="$1"
-    local target="$CODE_DIR/$repo"
+    local url="$1"
+    local target="$2"
 
     if [ -d "$target/.git" ]; then
         return
     fi
 
-    echo "==> Cloning joelazar/$repo to $target"
-    git clone "git@github.com:joelazar/$repo.git" "$target"
+    echo "==> Cloning $url to $target"
+    mkdir -p "$(dirname "$target")"
+    git clone "$url" "$target"
 }
 
-mkdir -p "$CODE_DIR"
-
 for repo in "${REPOS[@]}"; do
-    clone_repo "$repo"
+    clone_repo "$REMOTE/$repo.git" "$CODE_DIR/$repo"
 done
+{{- if eq .profile "exe" }}
+
+# Provides pi's exe-dev-* providers. It lives on exe.dev's GitHub proxy, which
+# only the boxes can reach, and is worked on in place.
+clone_repo https://github.int.exe.xyz/joelazar/exe-dev.git "{{ .chezmoi.homeDir }}/.pi/agent/extensions/exe-dev"
+{{- end }}
+{{- if ne .profile "mac" }}
+
+# The skills repo carries Mac-only links (some point into /Users/joelazar);
+# drop the dangling ones so pi is not offered skills this box cannot run.
+find "$CODE_DIR/skills" -xtype l -delete
+{{- end }}

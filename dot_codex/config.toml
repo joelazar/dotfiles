@@ -1,0 +1,25 @@
+# Codex on a devbox: headless, no desktop app, model served by the exe.dev
+# LLM gateway so no OpenAI key ever lands on this VM.
+model                  = "gpt-6-luna"
+model_reasoning_effort = "low"
+approval_policy        = "on-request"
+personality            = "friendly"
+
+model_provider = "exe-llm"
+
+[model_providers.exe-llm]
+name     = "exe-llm"
+base_url = "https://llm.int.exe.xyz/v1"
+# The gateway injects credentials at the proxy; Codex must not expect a key.
+requires_openai_auth = false
+
+[tui]
+status_line = [
+  "model-with-reasoning",
+  "current-dir",
+  "git-branch",
+  "context-remaining",
+]
+
+[plugins."github@openai-curated"]
+enabled = true

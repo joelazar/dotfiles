@@ -1,7 +1,3 @@
-# chezmoi's dot_config/mise/config.toml looks like an untrusted project config to mise;
-# config.toml can't ignore it (read after the trust check), so set it in the env
-set -gx MISE_IGNORED_CONFIG_PATHS $HOME/.local/share/chezmoi/dot_config/mise/config.toml
-
 if test -e $HOME/.config/fish/.local.fish
     source $HOME/.config/fish/.local.fish
 end
@@ -14,20 +10,13 @@ set -U fish_greeting
 
 fish_vi_key_bindings
 
-# XDG base directories
-set -gx XDG_CONFIG_HOME $HOME/.config
-# curl looks for $CURL_HOME/.curlrc (XDG support varies by curl version)
-set -gx CURL_HOME $XDG_CONFIG_HOME/curl
-
+{{ range $name, $value := merge (dict) .env (get .profileEnv .profile | default dict) -}}
+set -gx {{ $name }} "{{ $value }}"
+{{ end }}
+{{- if eq .profile "mac" }}
 # Make default programs
 set -gx BROWSER "/Applications/Helium.app/Contents/MacOS/Helium"
-set -gx PAGER "bat --plain"
 set -gx TERMINAL ghostty
-set -gx EDITOR nvim
-set -gx VISUAL nvim
-
-# Set nvim as man pager
-set -gx MANPAGER 'nvim +Man!'
 
 # Customize PATH
 set -gx GOPATH $HOME/Go
@@ -45,6 +34,9 @@ fish_add_path $HOME/.local/share/nvim/mason/bin
 fish_add_path /Applications/Obsidian.app/Contents/MacOS
 fish_add_path $HOME/.omlx/bin
 
+# SSH environment file
+set -gx SSH_ENV $HOME/.ssh/environment
+{{ end }}
 # FZF options
 set -gx FD_DEFAULT_COMMAND 'fd --hidden --follow'
 set -gx FZF_DEFAULT_COMMAND "$FD_DEFAULT_COMMAND --exclude .git --exclude node_modules --exclude .venv"
@@ -66,24 +58,9 @@ set -gx FZF_DEFAULT_OPTS '
   --bind "ctrl-a:toggle-all"
   --bind "ctrl-d:preview-half-page-down"
   --bind "ctrl-u:preview-half-page-up"
-  --bind "ctrl-y:execute(echo {+} | pbcopy)"
+  --bind "ctrl-y:execute(echo {+} | {{ if eq .profile "mac" }}pbcopy{{ else }}copy{{ end }})"
   --bind \'ctrl-r:transform:if not string match -q "Hidden*" $FZF_PROMPT; echo "change-prompt(Hidden files> )+reload:fd --type f --hidden --follow --no-ignore --color always"; else; echo "change-prompt(Files&Directories> )+reload:fd --hidden --follow --color always --exclude .git --exclude node_modules --exclude .venv"; end\'
 '
-# BAT options
-set -gx BAT_CONFIG_PATH $HOME/.config/bat/bat.conf
-
-# ripgrep options
-set -gx RIPGREP_CONFIG_PATH $HOME/.config/ripgrep/config
-
-# SSH environment file
-set -gx SSH_ENV $HOME/.ssh/environment
-
-# set custom collation rule - sort dotfiles first, followed by uppercase and lowercase filenames
-set -gx LC_COLLATE C
-
-# zoxide configuration
-set -gx _ZO_ECHO 1
-set -gx _ZO_EXCLUDE_DIRS "$HOME/.cache:$HOME/.local/share/nvim/lazy"
 
 alias c="clear"
 alias cat="bat"
@@ -91,7 +68,6 @@ alias chgrp='chgrp --preserve-root'
 alias chmod='chmod --preserve-root'
 alias chown='chown --preserve-root'
 alias g="git"
-alias l='eza --color=auto --icons=auto --group-directories-first'
 function lg
     set -x LAZYGIT_NEW_DIR_FILE ~/.lazygit/newdir
     command lazygit $argv
@@ -100,15 +76,21 @@ function lg
         rm -f $LAZYGIT_NEW_DIR_FILE
     end
 end
-alias ll='eza --long --all --color=auto --icons=auto --group-directories-first --git'
-alias ls='eza --color=auto --icons=auto --group-directories-first'
-alias lzd='lazydocker'
 alias mkdir='mkdir -p -v'
 alias ping='ping -c 5'
 alias python='python3'
 alias v='nvim'
 alias vc='nvim --clean'
 alias vim='nvim'
+{{- if eq .profile "mac" }}
+alias l='eza --color=auto --icons=auto --group-directories-first'
+alias ll='eza --long --all --color=auto --icons=auto --group-directories-first --git'
+alias ls='eza --color=auto --icons=auto --group-directories-first'
+alias lzd='lazydocker'
+
+# zoxide configuration
+set -gx _ZO_ECHO 1
+set -gx _ZO_EXCLUDE_DIRS "$HOME/.cache:$HOME/.local/share/nvim/lazy"
 
 # infra
 alias k='kubectl'
@@ -118,12 +100,15 @@ alias tf='tofu'
 alias dcleannone='docker image prune -f'
 alias dstopall='docker ps -q | xargs docker stop'
 alias dremoveall='docker ps -aq | xargs docker rm -fv'
+{{- end }}
 
 starship init fish | source
-zoxide init fish | source
 mise activate fish | source
+{{- if eq .profile "mac" }}
+zoxide init fish | source
 atuin init fish --disable-up-arrow | source
 source $HOME/.config/television/shell/integration.fish
 for mode in default insert
     bind --mode $mode \ct tv_channels
 end
+{{- end }}

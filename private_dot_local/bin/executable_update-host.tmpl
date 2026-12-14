@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+# Update this box: OS, dotfiles, mise tools, yazi plugins, Rex, pi.
+set -euo pipefail
+export PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:$PATH"
+export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+
+step() { printf '\n\033[1;36m== %s ==\033[0m\n' "$*"; }
+{{- if eq .profile "deck" }}
+
+step "SteamOS"
+# `steamos-update check` exits 0 with the build id when an update is waiting, 7 when not.
+if build=$(steamos-update check 2>/dev/null); then
+    echo "build $build available, applying (reboot to finish)"
+    sudo steamos-update
+else
+    steamos-update check 2>&1 | tail -1 || true
+fi
+
+step "flatpak"
+# Discord, Heroic and ProtonUp-Qt are system installs, which a user flatpak update is not allowed to touch.
+sudo flatpak update -y --noninteractive
+sudo flatpak uninstall --unused -y --noninteractive
+flatpak update -y --noninteractive
+flatpak uninstall --unused -y --noninteractive
+{{- else if eq .profile "exe" }}
+
+step "apt"
+sudo apt-get update -o Acquire::Retries=3 -qq
+sudo env DEBIAN_FRONTEND=noninteractive apt-get -y \
+    -o Dpkg::Options::=--force-confold \
+    -o Dpkg::Options::=--force-confdef \
+    dist-upgrade
+sudo apt-get autoremove -y -qq
+{{- end }}
+
+step "dotfiles"
+chezmoi update
+
+step "skills"
+git -C "$HOME/Code/joelazar/skills" pull --ff-only
+find "$HOME/Code/joelazar/skills" -xtype l -delete
+{{- if eq .profile "exe" }}
+
+step "exe-dev pi extension"
+git -C "$HOME/.pi/agent/extensions/exe-dev" pull --ff-only
+{{- end }}
+
+step "mise"
+mise upgrade
+
+step "yazi plugins"
+ya pkg upgrade
+
+step "rex"
+# Upgrading restarts the server, which ends every session in it.
+before=$(rex version 2>/dev/null || true)
+curl -fsSL https://pkgs.superlogical.com/rex/install.sh | sh -s -- --user --channel stable
+if [ "$(rex version 2>/dev/null || true)" != "$before" ]; then
+    systemctl --user restart rex.service
+fi
+
+step "pi"
+pi update

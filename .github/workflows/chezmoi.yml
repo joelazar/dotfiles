@@ -17,16 +17,31 @@ env:
 
 jobs:
   apply:
-    name: Apply
-    runs-on: macos-26
+    name: Apply (${{ matrix.profile }})
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - profile: mac
+            runner: macos-26
+          - profile: exe
+            runner: ubuntu-latest
+          - profile: deck
+            runner: ubuntu-latest
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install chezmoi
-        run: brew install chezmoi python-yq
+      - name: Install chezmoi (macOS)
+        if: runner.os == 'macOS'
+        run: brew install chezmoi python-yq shellcheck
+
+      - name: Install chezmoi (Linux)
+        if: runner.os == 'Linux'
+        run: sh -c "$(curl -fsLS get.chezmoi.io)" -- -b /usr/local/bin
 
       - name: Apply chezmoi
         shell: bash
@@ -43,10 +58,12 @@ jobs:
 
           cat > "$config" <<EOF
           [data]
+              profile = "${{ matrix.profile }}"
               email = "ci@example.com"
               name = "CI"
               workEmail = "ci@example.com"
               workName = "CI"
+              gjRoot = "$home/Code"
           EOF
 
           chezmoi \
@@ -79,6 +96,27 @@ jobs:
             --persistent-state "$state" \
             --no-tty \
             verify --exclude=scripts
+
+      - name: Lint rendered scripts
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          home="$RUNNER_TEMP/home"
+          config="$RUNNER_TEMP/chezmoi.toml"
+          out="$RUNNER_TEMP/scripts"
+          mkdir -p "$out"
+          export HOME="$home"
+
+          for script in .chezmoiscripts/*.tmpl; do
+            rendered="$out/$(basename "$script" .tmpl)"
+            chezmoi --source "$GITHUB_WORKSPACE" --config "$config" \
+              execute-template < "$script" > "$rendered"
+            # An empty render is a script for another profile; chezmoi skips it.
+            [ -s "$rendered" ] || continue
+            echo "shellcheck $script"
+            shellcheck --severity=error "$rendered"
+          done
 
   scripts:
     name: Lint scripts

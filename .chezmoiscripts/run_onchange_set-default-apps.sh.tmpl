@@ -1,3 +1,4 @@
+{{- if eq .profile "mac" -}}
 #!/usr/bin/env bash
 # Apply default application associations via duti.
 #
@@ -19,3 +20,4 @@ echo "==> Applying default-app associations"
 duti "$DUTI_FILE" || true
 
 echo "==> Default-app configuration complete"
+{{ end -}}

@@ -1,0 +1,45 @@
+{{- if eq .profile "exe" -}}
+#!/usr/bin/env bash
+# System layer of an exe.dev box (Ubuntu). apt owns only what has to exist
+# before the dotfiles apply (jq runs the modify_ scripts); every other tool
+# comes from mise. Re-runs whenever this script changes.
+set -euo pipefail
+
+export DEBIAN_FRONTEND=noninteractive
+
+sudo apt-get update -qq
+sudo apt-get install -y -qq jq xz-utils
+
+# exe.dev masks apt-daily* timers and unattended-upgrades, so security updates
+# come from this job, with the noninteractive flags exe.dev's image build uses.
+sudo tee /etc/cron.daily/security-updates >/dev/null <<'EOF'
+#!/bin/sh
+exec 9>/run/lock/apt-security-updates.lock
+flock -n 9 || exit 0
+export DEBIAN_FRONTEND=noninteractive
+{
+	apt-get update -o Acquire::Retries=3
+	timeout 3000 apt-get -y \
+		-o Dpkg::Options::=--force-confold \
+		-o Dpkg::Options::=--force-confdef \
+		dist-upgrade
+} >> /var/log/apt-security-updates.log 2>&1
+EOF
+sudo chmod 0755 /etc/cron.daily/security-updates
+
+# exeuntu bakes claude, codex and pi into the image, outside apt, and
+# `exeuntu update` is the supported way to move them on a long-lived box.
+if command -v exeuntu >/dev/null; then
+    sudo tee /etc/cron.weekly/update-agents >/dev/null <<'EOF'
+#!/bin/sh
+exec 9>/run/lock/agent-updates.lock
+flock -n 9 || exit 0
+{
+	echo "=== $(date -Is) agent update ==="
+	exeuntu update claude
+	sudo -u {{ .chezmoi.username }} exeuntu update pi --home {{ .chezmoi.homeDir }}
+} >> /var/log/agent-updates.log 2>&1
+EOF
+    sudo chmod 0755 /etc/cron.weekly/update-agents
+fi
+{{ end -}}

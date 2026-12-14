@@ -19,15 +19,22 @@ sort_by = "key"
 
 [opener]
 edit = [
-  { run = '${EDITOR:-nvim} %s', desc = "Edit", block = true, orphan = false, for = "macos" },
+  { run = '${EDITOR:-nvim} %s', desc = "Edit", block = true, orphan = false },
 ]
 browser = [
   { run = '${BROWSER:-/Applications/Helium.app/Contents/MacOS/Helium} %s', desc = "Browser", orphan = true, for = "macos" },
+  { run = '${BROWSER:-xdg-open} %s', desc = "Browser", orphan = true, for = "linux" },
 ]
-open = [{ run = "open %s", desc = "Open", orphan = true, for = "macos" }]
-reveal = [{ run = "open -R %s1", desc = "Reveal", for = "macos" }]
+open = [
+  { run = "open %s", desc = "Open", orphan = true, for = "macos" },
+  { run = "xdg-open %s", desc = "Open", orphan = true, for = "linux" },
+]
+reveal = [
+  { run = "open -R %s1", desc = "Reveal", for = "macos" },
+  { run = 'xdg-open "$(dirname %s1)"', desc = "Reveal", for = "linux" },
+]
 extract = [
-  { run = "ya pub extract --list %s", desc = "Extract here", for = "macos" },
+  { run = "ya pub extract --list %s", desc = "Extract here" },
 ]
 wireshark = [
   { run = 'open -a Wireshark %s', desc = "Wireshark", orphan = true, for = "macos" },

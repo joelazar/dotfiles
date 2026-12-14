@@ -1,7 +1,8 @@
 #!/bin/bash
 
 # Bootstrap script for initial dotfiles setup
-# This script installs Homebrew and chezmoi, then initializes the dotfiles
+# macOS: installs Homebrew and chezmoi, then initializes the dotfiles.
+# Linux: installs chezmoi into ~/.local/bin and applies the exe/deck profile.
 # Run this script BEFORE running any chezmoi commands
 
 set -e  # Exit on any error
@@ -156,5 +157,15 @@ main() {
     echo ""
 }
 
-# Run main function
-main "$@"
+# Linux boxes (exe.dev, Steam Deck) need only curl: chezmoi lands in
+# ~/.local/bin, and its scripts install mise and everything else.
+bootstrap_linux() {
+    sh -c "$(curl -fsLS get.chezmoi.io)" -- -b "$HOME/.local/bin" \
+        init --apply --force --promptDefaults --branch "${DOTFILES_BRANCH:-main}" joelazar
+}
+
+if [ "$(uname -s)" = Linux ]; then
+    bootstrap_linux
+else
+    main "$@"
+fi
