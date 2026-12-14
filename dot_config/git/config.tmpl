@@ -7,7 +7,7 @@
 {{- if eq .profile "mac" }}
 
     # Sign commits and tags with the SSH key.
-    signingkey = ~/.ssh/id_ed25519.pub
+    signingkey = ~/.ssh/id_ecdsa384_github.pub
 {{- end }}
 
     # Don't guess the user's identity.
@@ -223,4 +223,8 @@
 [includeIf "gitdir:~/Code/onomondo/"]
 
     path = "~/.config/git/work_config"
+
+[includeIf "hasconfig:remote.*.url:git@tangled.org:*/**"]
+
+    path = "~/.config/git/tangled_config"
 {{- end }}
