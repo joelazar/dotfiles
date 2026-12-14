@@ -49,6 +49,7 @@ bootstrap.sh
 .config/gh
 .config/gh-dash
 .config/ghostty
+.config/git/tangled_config
 .config/git/work_config
 .config/harper
 .config/k9s

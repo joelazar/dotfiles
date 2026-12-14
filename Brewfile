@@ -154,6 +154,8 @@ brew "neovim"
 brew "nmap"
 # Libraries for security-enabled client and server applications
 brew "nss"
+# OpenBSD freely-licensed SSH connectivity tools
+brew "openssh"
 # Drop-in replacement for Terraform. Infrastructure as Code Tool
 brew "opentofu"
 # Painless compression and decompression for your terminal
@@ -372,5 +374,7 @@ npm "@earendil-works/gondolin"
 npm "@earendil-works/pi-coding-agent"
 npm "@excalidraw/cli"
 npm "ccusage"
+npm "defuddle"
+npm "knap"
 npm "npm-check"
 npm "obsidian-headless"

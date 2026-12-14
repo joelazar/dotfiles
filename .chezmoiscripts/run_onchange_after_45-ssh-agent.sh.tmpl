@@ -1,0 +1,15 @@
+{{- if eq .profile "mac" -}}
+#!/usr/bin/env bash
+# Homebrew ssh-agent instead of Apple's /usr/bin/ssh-agent, which can't hold
+# ML-DSA keys (ssh-mldsa44-ed25519). The LaunchAgent sets SSH_AUTH_SOCK in
+# launchd; fish and ~/.ssh/config (IdentityAgent) point at the same socket.
+# Re-runs when the plist changes. Reloading drops the keys held by the agent.
+# plist hash: {{ include "private_Library/LaunchAgents/com.joelazar.ssh-agent.plist" | sha256sum }}
+set -euo pipefail
+label=com.joelazar.ssh-agent
+plist="$HOME/Library/LaunchAgents/$label.plist"
+mkdir -p "$HOME/.local/state/ssh"
+chmod 700 "$HOME/.local/state/ssh"
+launchctl bootout "gui/$(id -u)/$label" 2>/dev/null || true
+launchctl bootstrap "gui/$(id -u)" "$plist"
+{{ end -}}
