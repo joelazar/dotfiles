@@ -43,6 +43,7 @@ fish_add_path $GOBIN
 fish_add_path $HOME/.cargo/bin
 fish_add_path $HOME/.local/share/nvim/mason/bin
 fish_add_path /Applications/Obsidian.app/Contents/MacOS
+fish_add_path $HOME/.omlx/bin
 
 # FZF options
 set -gx FD_DEFAULT_COMMAND 'fd --hidden --follow'
