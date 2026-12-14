@@ -1,20 +1,29 @@
-# Per-profile pi settings, merged over the shared keys in
-# dot_pi/private_agent/modify_settings.json.tmpl. Linux boxes `pi install` the
-# packages listed here (run_onchange_after_50-pi.sh.tmpl); the Mac loads local
-# checkouts.
-linuxPiPackages: &linuxPiPackages
-  - npm:@joelazar/pi-copy-block
-  - source: git:github.com/joelazar/pi-extensions
-    extensions:
+# pi settings. piPackages is the one package list for every profile, turned
+# into each profile's settings.json "packages" by .chezmoitemplates/pi-packages:
+# the Mac loads joelazar/* from its checkouts under ~/Code, every other source
+# and every Linux box goes through git:. The pi block holds what differs per profile.
+piPackages:
+  # Need the claude CLI and a subscription login, which the Linux boxes lack;
+  # pi-claude-code-use is also private.
+  - repo: joelazar/pi-claude-code
+    macOnly: true
+  - repo: joelazar/pi-claude-code-use
+    macOnly: true
+  - repo: joelazar/pi-copy-block
+  - repo: joelazar/pi-extensions
+    # pr-create needs gh, which the Linux boxes do not have.
+    linuxExtensions:
       - "!extensions/pr-create/index.ts"
-      - "!extensions/rtk/index.ts"
-  - npm:@joelazar/lazygit
-  - git:github.com/joelazar/pi-nvim
-  - git:github.com/joelazar/pi-review
-  - git:github.com/aliou/pi-guardrails
-  - git:github.com/ayghri/i-have-adhd
-  - git:github.com/DietrichGebert/ponytail
-  - git:github.com/dimk90/pi-context-view
+  - repo: joelazar/pi-guardrails
+  - repo: joelazar/pi-lazygit
+  - repo: joelazar/pi-nvim
+  - repo: joelazar/pi-review
+  # tuicr is not installed on the Linux boxes.
+  - repo: joelazar/pi-tuicr
+    macOnly: true
+  - repo: ayghri/i-have-adhd
+  - repo: DietrichGebert/ponytail
+  - repo: dimk90/pi-context-view
 
 pi:
   mac:
@@ -31,19 +40,6 @@ pi:
       - openai/gpt-6-luna
       - openrouter/deepseek/deepseek-v4.1-flash
       - omlx/Qwen4-35B-A3B-oQ4e-mtp
-    packages:
-      - /Users/joelazar/Code/joelazar/pi-claude-code
-      - /Users/joelazar/Code/joelazar/pi-claude-code-use
-      - /Users/joelazar/Code/joelazar/pi-copy-block
-      - /Users/joelazar/Code/joelazar/pi-extensions
-      - /Users/joelazar/Code/joelazar/pi-guardrails
-      - /Users/joelazar/Code/joelazar/pi-lazygit
-      - /Users/joelazar/Code/joelazar/pi-nvim
-      - /Users/joelazar/Code/joelazar/pi-review
-      - /Users/joelazar/Code/joelazar/pi-tuicr
-      - git:github.com/ayghri/i-have-adhd
-      - git:github.com/DietrichGebert/ponytail
-      - git:github.com/dimk90/pi-context-view
     defaultThinkingLevel: medium
     defaultProvider: claude-code
     defaultModel: claude-opus-5-5
@@ -59,7 +55,6 @@ pi:
       - exe-dev-anthropic/claude-haiku-5-5@llm
       - exe-dev-anthropic/claude-opus-5-5@llm
       - exe-dev-anthropic/claude-sonnet-5-5@llm
-    packages: *linuxPiPackages
     defaultThinkingLevel: high
     defaultProvider: exe-dev-fireworks
     defaultModel: accounts/fireworks/models/deepseek-v4p1-flash-1017@llm
@@ -69,7 +64,6 @@ pi:
     enabledModels:
       - openrouter/deepseek/deepseek-v4.1-flash-1017
       - openrouter/moonshotai/kimi-k3.1-pro
-    packages: *linuxPiPackages
     defaultThinkingLevel: high
     defaultProvider: openrouter
     defaultModel: deepseek/deepseek-v4.1-flash-1017

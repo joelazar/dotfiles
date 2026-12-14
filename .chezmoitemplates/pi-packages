@@ -1,0 +1,19 @@
+{{- /* JSON array of this profile's pi package sources, from .piPackages. */ -}}
+{{- $packages := list -}}
+{{- range .piPackages -}}
+{{-   $git := printf "git:github.com/%s" .repo -}}
+{{-   if eq $.profile "mac" -}}
+{{-     if hasPrefix "joelazar/" .repo -}}
+{{-       $packages = append $packages (joinPath $.chezmoi.homeDir "Code" .repo) -}}
+{{-     else -}}
+{{-       $packages = append $packages $git -}}
+{{-     end -}}
+{{-   else if not (get . "macOnly") -}}
+{{-     if hasKey . "linuxExtensions" -}}
+{{-       $packages = append $packages (dict "source" $git "extensions" .linuxExtensions) -}}
+{{-     else -}}
+{{-       $packages = append $packages $git -}}
+{{-     end -}}
+{{-   end -}}
+{{- end -}}
+{{- $packages | toJson -}}

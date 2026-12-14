@@ -1,6 +1,6 @@
 #!/bin/bash
 # chezmoi modify_: merges managed keys into the live file, keeps pi's runtime state (deviceId, lastChangelogVersion, ...)
-# Per-profile keys (models, packages) come from .chezmoidata/pi.yaml.
+# Per-profile keys and packages come from .chezmoidata/pi.yaml.
 set -euo pipefail
 # pi writes without a trailing newline; match it so chezmoi diff stays clean
 printf '%s' "$(jq -s --argjson m "$(cat <<'JSON'
@@ -41,6 +41,6 @@ printf '%s' "$(jq -s --argjson m "$(cat <<'JSON'
 }
 JSON
 )" --argjson p "$(cat <<'JSON'
-{{ index .pi .profile | toPrettyJson }}
+{{ index .pi .profile | merge (dict "packages" (includeTemplate "pi-packages" . | fromJson)) | toPrettyJson }}
 JSON
 )" '(.[0] // {}) * $m * $p | del(.enableInstallTelemetry)')"

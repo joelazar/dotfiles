@@ -9,7 +9,7 @@ export PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:$PATH"
 # defaults instead of prompting.
 command -v pi >/dev/null || curl -fsSL https://pi.dev/install.sh | setsid -w sh
 
-{{ range (index .pi .profile).packages -}}
+{{ range includeTemplate "pi-packages" . | fromJson -}}
 pi install {{ if kindIs "string" . }}{{ . | quote }}{{ else }}{{ .source | quote }}{{ end }} >/dev/null
 {{ end -}}
 {{ end -}}

@@ -37,7 +37,7 @@
           }
         }
       }
-    },
+    }{{ if eq .profile "mac" }},
     "omlx": {
       "baseUrl": "http://127.0.0.1:8000/v1",
       "api": "openai-completions",
@@ -98,6 +98,6 @@
           }
         }
       ]
-    }
+    }{{ end }}
   }
 }
