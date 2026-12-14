@@ -2,8 +2,9 @@
 #!/usr/bin/env bash
 # Rex server for this box, reachable from the Mac over its built-in Tailscale
 # node (no tailscaled on the box). `rex server install` writes the systemd user
-# units and keeps the server flags; re-runs when they change. Restarting the
-# server ends its sessions, which is why this only runs on change.
+# units but takes no server flags on Linux, so they go in a drop-in; re-runs
+# when they change. Restarting the server ends its sessions, which is why this
+# only runs on change.
 #
 # The node enrolls as tag:rex-server, and the tailnet policy lets only
 # autogroup:member (untagged personal devices) reach it, so boxes cannot reach
@@ -25,8 +26,15 @@ if [ ! -d /run/systemd/system ]; then
     exit 0
 fi
 
-rex server install -- --tailscale --tailscale-hostname "$host" \
+rex server install
+mkdir -p "$HOME/.config/systemd/user/rex.service.d"
+cat >"$HOME/.config/systemd/user/rex.service.d/tailscale.conf" <<EOF
+[Service]
+ExecStart=
+ExecStart=%h/.local/bin/rex server run --log-format text --tailscale --tailscale-hostname $host \\
     --tailscale-advertise-tag tag:rex-server --tailscale-allow-tailnet-members
+EOF
+systemctl --user daemon-reload
 systemctl --user restart rex.service
 
 # First start only: the node waits for a browser sign-in. The server keeps the
