@@ -51,8 +51,9 @@ pi:
   # from ~/.pi/agent/extensions/exe-dev, cloned by run_onchange_before_clone-repos.
   exe:
     enabledModels:
+      - exe-dev-openai/gpt-6.3-astra@llm
+      - exe-dev-openai/gpt-6.2-sol@llm
       - exe-dev-fireworks/accounts/fireworks/models/deepseek-v4p1-flash-1017@llm
-      - exe-dev-openai/gpt-6.1-sol@llm
       - exe-dev-anthropic/claude-haiku-5-5@llm
       - exe-dev-anthropic/claude-opus-5-5@llm
       - exe-dev-anthropic/claude-sonnet-5-5@llm
