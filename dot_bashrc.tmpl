@@ -16,7 +16,7 @@ export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
 
 alias python=python3
 
-{{ range $name, $value := .env -}}
+{{ range $name, $value := merge (dict) .env (get .profileEnv .profile | default dict) -}}
 export {{ $name }}="{{ $value }}"
 {{ end -}}
 

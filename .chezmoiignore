@@ -30,7 +30,7 @@ bootstrap.sh
 .pi/agent/AGENTS.md
 {{ else }}
 # Linux boxes get pi, nvim, fish and a handful of CLI tools; the rest is the Mac's.
-.claude
+.claude/commands/tuicr.md
 .config/aerospace
 .config/atuin
 .config/colima
@@ -80,4 +80,13 @@ Library
 {{ if eq .profile "exe" }}
 # exe.dev's gateway replaces OpenRouter.
 .pi/agent/models.json
+{{ else }}
+# exe.dev only: Codex on the LLM gateway and the box's fish helpers.
+.codex
+.config/fish/conf.d
+{{ end }}
+
+{{ if eq .profile "deck" }}
+# No Claude Code on the Deck.
+.claude
 {{ end }}

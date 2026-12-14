@@ -47,7 +47,8 @@ pi:
     extensions:
       - builtin:llama.cpp
 
-  # exe.dev's gateway: no API keys on the box, exeuntu ships the provider extension.
+  # exe.dev's gateway: no API keys on the box. The exe-dev-* providers come
+  # from ~/.pi/agent/extensions/exe-dev, cloned by run_onchange_before_clone-repos.
   exe:
     enabledModels:
       - exe-dev-fireworks/accounts/fireworks/models/deepseek-v4p1-flash-1017@llm

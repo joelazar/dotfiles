@@ -10,7 +10,7 @@ set -U fish_greeting
 
 fish_vi_key_bindings
 
-{{ range $name, $value := .env -}}
+{{ range $name, $value := merge (dict) .env (get .profileEnv .profile | default dict) -}}
 set -gx {{ $name }} "{{ $value }}"
 {{ end }}
 {{- if eq .profile "mac" }}

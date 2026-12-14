@@ -39,6 +39,11 @@ chezmoi update
 step "skills"
 git -C "$HOME/Code/joelazar/skills" pull --ff-only
 find "$HOME/Code/joelazar/skills" -xtype l -delete
+{{- if eq .profile "exe" }}
+
+step "exe-dev pi extension"
+git -C "$HOME/.pi/agent/extensions/exe-dev" pull --ff-only
+{{- end }}
 
 step "mise"
 mise upgrade

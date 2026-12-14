@@ -1,0 +1,6 @@
+{{ if eq .profile "mac" -}}
+/Users/joelazar/Code/joelazar/agents-md/files/claude.md
+{{- else -}}
+{{/* agents-md is private, so Linux boxes reuse pi's AGENTS.md from this repo. */}}
+{{- .chezmoi.homeDir }}/.pi/agent/AGENTS.md
+{{- end }}

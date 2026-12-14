@@ -4,6 +4,7 @@
 #   (noAccess -> Read+Edit, readOnly -> Edit), so one file lists protected paths.
 # - autoMode.environment comes from pi's live ~/.pi/agent/guardrails-classifier.json,
 #   which stays out of the repo because it describes the employer's infrastructure.
+# On exe.dev, Claude talks to the box's LLM gateway, which adds the credentials.
 # Keeps local-only keys (deniedMcpServers) from the live file so they stay out of the repo.
 # Keeps rtk's PreToolUse hook (`rtk hook ...`) from the live file: rtk installs it for Claude Code and OpenCode
 # (.chezmoiscripts/run_onchange_after_rtk.sh), so it isn't listed in settings.base.json.
@@ -17,17 +18,26 @@ environment='[]'
 [ -f "$classifier" ] && environment=$(jq '.environment // []' "$classifier")
 
 src="$CHEZMOI_SOURCE_DIR"
+guard=$(cat <<'JSON'
+{{ includeTemplate "dot_pi/private_agent/extensions/guardrails.json.tmpl" . }}
+JSON
+)
 jq --argjson cur "$current" \
-  --slurpfile guard "$src/dot_pi/private_agent/extensions/guardrails.json" \
+  --argjson guard "$guard" \
   --argjson environment "$environment" '
   def claude_path: if test("/") then . else "**/" + . end;
   def paths(protections):
-    [$guard[0].policies.rules[]
+    [$guard.policies.rules[]
       | select(.enabled != false and (.protection as $p | protections | index($p)))
       | .patterns[] | select(.regex != true) | .pattern | claude_path] | unique;
   .permissions.deny += ([paths(["noAccess", "readOnly"])[] | "Edit(\(.))"]
                       + [paths(["noAccess"])[] | "Read(\(.))"])
   | .autoMode.environment = (["$defaults"] + $environment)
+{{- if eq .profile "exe" }}
+  | .apiKeyHelper = "printf exe-gateway"
+  | .env.ANTHROPIC_BASE_URL = "https://llm.int.exe.xyz"
+  | .autoMode.environment += ["Personal exe.dev devbox owned by Joe Lazar, used for software development and dotfiles work"]
+{{- end }}
   | . + ($cur | with_entries(select(.key == "deniedMcpServers")))
   | def rtk_hook: (.command // "") | startswith("rtk hook ");
     ([$cur.hooks.PreToolUse // [] | .[] | select(any(.hooks[]?; rtk_hook)) | .hooks |= map(select(rtk_hook))]) as $rtk
