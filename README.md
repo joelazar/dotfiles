@@ -175,7 +175,7 @@ Some notable pieces from the current setup:
 - Node globals installed by Homebrew bundle `npm` entries: Pi, `gondolin`, `ccusage`, `defuddle`, `knap`, `npm-check`, and `obsidian-headless`
   - `.chezmoiscripts/run_onchange_rebuild-node-native-modules.sh.tmpl` rebuilds native addons (e.g. `better-sqlite3`) of global npm packages whenever the Node ABI changes
 - UV tools installed with extra dependencies: `ansible-core` (with `ansible` and `netaddr`), `pgcli` (with Catppuccin styling and `psycopg[binary]`), and `pylatexenc` for inline LaTeX rendering in Neovim
-- GitHub CLI plugin `gh-dash`
+- GitHub CLI plugin `gh-stack` (`gh-dash` runs from my fork in `~/Code/joelazar/gh-dash`)
 - Yazi plugins `toggle-pane`, `smart-filter`, `diff`, `git`, `ouch`, `smart-enter`, and `fr`
 - Casks for the desktop side: Ghostty, Raycast, AeroSpace, Karabiner-Elements, 1Password, Obsidian, CleanShot, Claude, Codex, Antigravity CLI, and more
 

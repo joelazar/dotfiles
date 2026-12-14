@@ -57,10 +57,10 @@ install_uv_tool pylatexenc
 
 show_section "🔧 Installing Tools and Plugins" "$CYAN"
 
-# GitHub CLI plugins
+# GitHub CLI plugins. gh-dash runs from my fork in ~/Code/joelazar/gh-dash as a local
+# extension, so installing dlvhdr/gh-dash would clash on the "dash" command.
 if setup_github_cli; then
     GH_PLUGINS=(
-        "dlvhdr/gh-dash"
         "github/gh-stack"
     )
 
