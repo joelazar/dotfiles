@@ -22,7 +22,7 @@ printf '%s' "$(jq -s --argjson m "$(cat <<'JSON'
     "claude-code/claude-fable-5-2",
     "openai/gpt-6-luna",
     "openrouter/deepseek/deepseek-v4.1-flash",
-    "llama.cpp/Inkling-2-Mini-IQ4_NL"
+    "omlx/Qwen4-35B-A3B-oQ4e-mtp"
   ],
   "showHardwareCursor": true,
   "quietStartup": true,
