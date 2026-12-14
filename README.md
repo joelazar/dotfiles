@@ -244,7 +244,7 @@ The same source applies to Linux. [`.chezmoi.toml.tmpl`](.chezmoi.toml.tmpl) com
 | Shell | bash stays the login shell and owns PATH ([`dot_bashrc.tmpl`](dot_bashrc.tmpl)); interactive shells `exec fish` |
 | Shared environment variables | [`.chezmoidata/env.yaml`](.chezmoidata/env.yaml), rendered into both bash and fish |
 | pi models and packages | [`.chezmoidata/pi.yaml`](.chezmoidata/pi.yaml): exe.dev gateway on `exe`, OpenRouter on `deck` |
-| Rex | `rex` in `~/.local/bin` (stable channel), run by `rex server install -- --tailscale`, Rex's built-in Tailscale node; no `tailscaled` on the box |
+| Rex | `rex` in `~/.local/bin` (stable channel), run by `rex server install -- --tailscale`, Rex's built-in Tailscale node; no `tailscaled` on the box. The node is tagged `tag:rex-server`, so the ACL below keeps boxes out of each other's Rex |
 | exe system | apt (`jq`, `xz-utils`), daily security updates, weekly `exeuntu update pi` |
 | Deck system | 8G swap, GE-Proton as the global Steam Play tool, ProtonVPN WireGuard profiles from `~/.config/protonvpn/*.conf` |
 | Updates | `update-host`: OS (SteamOS and flatpak, or apt), `chezmoi update`, `mise upgrade`, yazi plugins, Rex, `pi update` |
@@ -266,6 +266,19 @@ After the first apply:
 1. Sign Rex's tailnet node in: open the link the Rex script prints, or run `rex server tailscale login`.
 2. On the Mac: `rex hosts add <host> https://<host>.<tailnet>.ts.net`.
 3. Deck only: `/login openrouter` in pi, and `kagi auth` for web search.
+
+### Tailnet policy
+
+Rex admits any caller the tailnet lets through (`--tailscale-allow-tailnet-members`), because a tagged node has no owner to match. The policy decides who that is: personal devices reach everything, and the tagged Rex servers can only answer.
+
+```jsonc
+"tagOwners": { "tag:rex-server": ["autogroup:admin"] },
+"grants": [
+    { "src": ["autogroup:member"], "dst": ["*"], "ip": ["*"] },
+],
+```
+
+The tag is applied when the node first signs in. A node enrolled before this needs it set by hand: Machines → the node → Edit ACL tags.
 
 ### Moving the Deck off dotfiles-steamdeck
 

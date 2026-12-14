@@ -4,6 +4,11 @@
 # node (no tailscaled on the box). `rex server install` writes the systemd user
 # units and keeps the server flags; re-runs when they change. Restarting the
 # server ends its sessions, which is why this only runs on change.
+#
+# The node enrolls as tag:rex-server, and the tailnet policy lets only
+# autogroup:member (untagged personal devices) reach it, so boxes cannot reach
+# each other's Rex. A tagged node has no owner, so Rex's default owner-only
+# check would reject everyone; --tailscale-allow-tailnet-members defers to the ACL.
 set -euo pipefail
 export PATH="$HOME/.local/bin:$PATH"
 export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
@@ -20,7 +25,8 @@ if [ ! -d /run/systemd/system ]; then
     exit 0
 fi
 
-rex server install -- --tailscale --tailscale-hostname "$host"
+rex server install -- --tailscale --tailscale-hostname "$host" \
+    --tailscale-advertise-tag tag:rex-server --tailscale-allow-tailnet-members
 systemctl --user restart rex.service
 
 # First start only: the node waits for a browser sign-in. The server keeps the
