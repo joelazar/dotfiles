@@ -60,4 +60,5 @@ if [ "$(rex version 2>/dev/null || true)" != "$before" ]; then
 fi
 
 step "pi"
-pi update
+# --all also updates installed pi extensions and packages.
+pi update --all
