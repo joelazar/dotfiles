@@ -17,6 +17,10 @@ scroll_offset = 5
 wrap = true
 wrap_style = "gutter"
 mouse = true
+staged_markers = true
+advance_on_reviewed = true
+copy_on_quit = "always"
+editor = "nvim +{line} {file}"
 
 leader = " "
 comment_vim = true
@@ -38,6 +42,7 @@ comment_types = [
 
 [forge]
 comment_type_prefix = true
+comment_type_format = "**{label}:** "
 
 [export]
 intro = "I reviewed your code and have the following comments. Please address them."
@@ -46,3 +51,4 @@ pr_metadata = true
 comments_header = "## Local tuicr Comments"
 remote_comments_header = "## Existing GitHub Comments"
 legend = true
+code_context = true

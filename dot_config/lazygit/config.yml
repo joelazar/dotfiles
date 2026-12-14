@@ -16,7 +16,6 @@ git:
   # gpg-agent caches the passphrase, so lazygit can sign without prompting
   overrideGpg: true
 gui:
-  sidePanelWidth: 0.25
   shrinkSidePanelsToContent: false
   scrollOffMargin: 5
   filterMode: "fuzzy"
@@ -28,8 +27,6 @@ gui:
   showNumstatInFilesView: true
   nerdFontsVersion: "3"
   showFileTree: true
-  # auto only picks detailed in kitty/Ghostty, so force it for Rex
-  commitGraphStyle: "detailed"
   fileTreeSortOrder: "foldersFirst"
   showBottomLine: false
   showRandomTip: false
@@ -65,7 +62,7 @@ gui:
     authorColors:
       "*": "#b4befe"
 update:
-  method: never
+  days: 0
 keybinding:
   universal:
     # freed up <ctrl+d> for the CodeDiff custom command (matches gh-dash)
