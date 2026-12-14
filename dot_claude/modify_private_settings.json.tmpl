@@ -18,10 +18,10 @@ environment='[]'
 [ -f "$classifier" ] && environment=$(jq '.environment // []' "$classifier")
 
 src="$CHEZMOI_SOURCE_DIR"
-guard=$(cat <<'JSON'
+# Not guard=$(cat <<'JSON' ...): macOS /bin/bash 3.2 misparses backticks in a heredoc inside $().
+IFS= read -r -d '' guard <<'JSON' || true
 {{ includeTemplate "dot_pi/private_agent/extensions/guardrails.json.tmpl" . }}
 JSON
-)
 jq --argjson cur "$current" \
   --argjson guard "$guard" \
   --argjson environment "$environment" '
