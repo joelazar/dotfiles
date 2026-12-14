@@ -35,9 +35,15 @@ tee_on_success = false
 
 [telemetry]
 enabled = false
+consent_given = false
+consent_date = "2026-12-13T09:02:16.262269+00:00"
 
 [hooks]
-exclude_commands = ["git diff", "git show", "^jq"]
+exclude_commands = [
+    "git diff",
+    "git show",
+    "^jq",
+]
 transparent_prefixes = []
 suppress_hook_warning = false
 wrap_fish_scripts = false
