@@ -1,0 +1,4 @@
+# Readline: bash, python3, psql, lua, ...
+set editing-mode vi
+set show-all-if-ambiguous on
+set completion-ignore-case on
