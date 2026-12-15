@@ -17,6 +17,8 @@
 
     br       = branch --list --remote
     c        = commit
+    # Delete local branches merged into the default branch. Squash-merged PRs don't count as merged.
+    cleanup  = "!f() { def=$(git default-branch) || return; cur=$(git branch --show-current); git for-each-ref --merged \"$def\" --format='%(refname:short)' refs/heads | grep -vxF -e \"$def\" -e \"$cur\" | while read -r b; do git branch -d \"$b\"; done; }; f"
     co       = checkout
     cp       = cherry-pick
     d        = "!git add -AN 2>/dev/null; git diff"
