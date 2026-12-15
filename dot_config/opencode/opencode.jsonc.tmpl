@@ -75,4 +75,18 @@
 {{-   end }}
 {{- end }}
   ],
+{{- with lookPath "browse" }}
+  // Written by `browse install` (@opencode/browse); kept here so apply doesn't drop it.
+  "mcp": {
+    "servers": {
+      "browse": {
+        "type": "local",
+        "command": [{{ . | toJson }}, "mcp"],
+        "cwd": {{ $.chezmoi.homeDir | toJson }},
+        "pool": true,
+        "environment": { "OPENCODE_BROWSER_RUNTIME": "auto-update" },
+      },
+    },
+  },
+{{- end }}
 }

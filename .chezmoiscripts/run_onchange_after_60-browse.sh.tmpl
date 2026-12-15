@@ -1,0 +1,13 @@
+{{- if eq .profile "mac" -}}
+#!/usr/bin/env bash
+# Register the browse MCP server (@opencode/browse, installed from the Brewfile)
+# with the agents. Connecting the browser extension stays a manual step.
+set -euo pipefail
+
+if ! command -v browse >/dev/null; then
+    echo "==> browse not installed yet, skipping (brew bundle installs it)"
+    exit 0
+fi
+
+browse install --agent claude claude-desktop pi opencode --no-open --no-wait --no-modify-path
+{{ end -}}
