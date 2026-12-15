@@ -53,19 +53,19 @@ pi:
     enabledModels:
       - exe-dev-openai/gpt-6.3-astra@llm
       - exe-dev-openai/gpt-6.2-sol@llm
-      - exe-dev-fireworks/accounts/fireworks/models/deepseek-v4p1-flash-1017@llm
+      - exe-dev-fireworks/accounts/fireworks/models/deepseek-v4p1-flash-1214@llm
       - exe-dev-anthropic/claude-haiku-5-5@llm
       - exe-dev-anthropic/claude-opus-5-5@llm
       - exe-dev-anthropic/claude-sonnet-5-5@llm
     defaultThinkingLevel: high
     defaultProvider: exe-dev-fireworks
-    defaultModel: accounts/fireworks/models/deepseek-v4p1-flash-1017@llm
+    defaultModel: accounts/fireworks/models/deepseek-v4p1-flash-1214@llm
 
   # OpenRouter key from `/login openrouter`, kept in ~/.pi/agent/auth.json.
   deck:
     enabledModels:
-      - openrouter/deepseek/deepseek-v4.1-flash-1017
+      - openrouter/deepseek/deepseek-v4.1-flash-1214
       - openrouter/moonshotai/kimi-k3.1-pro
     defaultThinkingLevel: high
     defaultProvider: openrouter
-    defaultModel: deepseek/deepseek-v4.1-flash-1017
+    defaultModel: deepseek/deepseek-v4.1-flash-1214
