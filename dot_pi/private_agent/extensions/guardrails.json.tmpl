@@ -238,6 +238,15 @@
           },
           {
             "pattern": "~/.ssh/config.d/**"
+          },
+          {
+            "pattern": "~/.ssh/known_hosts"
+          },
+          {
+            "pattern": "~/.ssh/cp"
+          },
+          {
+            "pattern": "~/.ssh/cp/**"
           }
         ]
       }
@@ -426,7 +435,7 @@
         "terminate": true
       },
       {
-        "pattern": "\\b(ssh|scp|rsync|sftp)\\b[\\s\\S]*(^|[\\s'\"/=:*])\\.env(rc)?(?!\\.(example|sample|template|test)\\b)(?=$|[\\s'\"./*;&|)])",
+        "pattern": "(^|[;&|(\\x60'\"\\n]|\\$\\()\\s*(\\w+=\\S*\\s+)*((sudo|env|exec|command|time|nohup|timeout\\s+\\S+|rtk)\\s+)*(\\S*/)?(ssh|scp|rsync|sftp)\\s[^\\n]*(?:<<[\\s\\S]*)?(^|[\\s'\"/=:*])\\.env(rc)?(?!\\.(example|sample|template|test)\\b)(?=$|[\\s'\"./*;&|)])",
         "description": "reading .env files on a remote host is not allowed: they may contain secrets. Explain why you need it and ask the user to act instead.",
         "regex": true
       },
