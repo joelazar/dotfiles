@@ -95,6 +95,8 @@ fork_session() {
   require_rex
   local id=${1:-} mode=${2:-tab}
   local -a claude_cmd=(claude)
+  # Rex starts the new tab with its own environment, so carry the account over.
+  [[ -n "${CLAUDE_CONFIG_DIR:-}" ]] && claude_cmd=(env "CLAUDE_CONFIG_DIR=$CLAUDE_CONFIG_DIR" claude)
   if [[ "$id" =~ ^[0-9a-fA-F-]{36}$ ]]; then
     claude_cmd+=(--resume "$id")
   else

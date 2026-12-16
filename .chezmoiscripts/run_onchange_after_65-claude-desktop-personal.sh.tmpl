@@ -1,0 +1,22 @@
+{{- if eq .profile "mac" -}}
+#!/usr/bin/env bash
+# Builds /Applications/Claude Personal.app (Raycast/Dock launcher) for
+# ~/.local/bin/claude-desktop-personal. Re-runs when the launcher changes:
+# {{ include "private_dot_local/bin/executable_claude-desktop-personal" | sha256sum }}
+set -euo pipefail
+
+readonly LAUNCHER="/Applications/Claude Personal.app"
+readonly ICON=/Applications/Claude.app/Contents/Resources/electron.icns
+
+build_launcher() {
+  rm -rf "$LAUNCHER"
+  osacompile -o "$LAUNCHER" -e 'do shell script quoted form of (POSIX path of (path to home folder) & ".local/bin/claude-desktop-personal")'
+  if [[ -f "$ICON" ]]; then
+    cp "$ICON" "$LAUNCHER/Contents/Resources/applet.icns"
+    codesign --force --sign - "$LAUNCHER" >/dev/null 2>&1 || true
+  fi
+  echo "==> Built $LAUNCHER"
+}
+
+build_launcher
+{{- end }}

@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Claude Desktop on the personal account: a second instance of the one installed
+# Claude.app with its own Electron profile. The default profile stays on work.
+# Focuses the running personal instance instead of starting a second process on
+# the same profile, which Chromium does not support.
+#
+# First sign-in: quit every Claude instance, run this alone, log in, then start
+# the work one, otherwise the OAuth callback can land in the wrong instance.
+set -euo pipefail
+
+readonly APP=/Applications/Claude.app
+readonly PROFILE="$HOME/Library/Application Support/Claude-Personal"
+
+personal_pid() {
+  # Only the main process: Electron helpers carry --user-data-dir too.
+  pgrep -f -- "^$APP/Contents/MacOS/Claude .*--user-data-dir=$PROFILE" | head -n 1
+}
+
+main() {
+  local pid
+  pid=$(personal_pid || true)
+  if [[ -n "$pid" ]]; then
+    osascript -e "tell application \"System Events\" to set frontmost of (first process whose unix id is $pid) to true" >/dev/null
+    return
+  fi
+  open -n -a "$APP" --args --user-data-dir="$PROFILE"
+}
+
+main "$@"

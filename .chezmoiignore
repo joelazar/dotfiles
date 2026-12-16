@@ -30,6 +30,7 @@ bootstrap.sh
 {{ else }}
 # Linux boxes get pi, nvim, fish and a handful of CLI tools; the rest is the Mac's.
 .claude/commands/tuicr.md
+.claude-personal
 .config/aerospace
 .config/atuin
 .config/colima
@@ -37,10 +38,12 @@ bootstrap.sh
 .config/eza
 .config/fastfetch
 .config/fish/completions
+.config/fish/functions/claude-personal.fish
 .config/fish/functions/diff.fish
 .config/fish/functions/gwt.fish
 .config/fish/functions/llama-cpp.fish
 .config/fish/functions/mise-env.fish
+.config/fish/functions/pi-personal.fish
 .config/fish/functions/pi.fish
 .config/fish/functions/rm.fish
 .config/fish/functions/ssh-tunnel.fish
