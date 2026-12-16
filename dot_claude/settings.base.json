@@ -121,7 +121,8 @@
       "Bash(rtk find * -exec*)"
     ],
     "defaultMode": "auto",
-    "blockWritesOutsideWorkingDirectories": false
+    "blockWritesOutsideWorkingDirectories": false,
+    "blockReadsOutsideWorkingDirectories": false
   },
   "model": "opus[1m]",
   "fallbackModel": [
@@ -146,7 +147,8 @@
           {
             "type": "command",
             "command": "node ~/.claude/hooks/guardrails.mjs",
-            "timeout": 10
+            "timeout": 10,
+            "onFailure": "block"
           }
         ]
       }
@@ -204,6 +206,7 @@
   "outputStyle": "Concise",
   "sandbox": {
     "enabled": true,
+    "allowNewRepositories": true,
     "network": {
       "allowedDomains": [
         "github.com",
@@ -232,14 +235,6 @@
     },
     "credentials": {
       "files": [
-        {
-          "path": "~/.aws",
-          "mode": "deny"
-        },
-        {
-          "path": "~/.ssh",
-          "mode": "deny"
-        },
         {
           "path": "~/.config/gh/hosts.yml",
           "mode": "deny"
@@ -291,11 +286,6 @@
   },
   "spinnerTipsEnabled": false,
   "effortLevel": "medium",
-  "modelSettings": {
-    "claude-opus-5-5": {
-      "effortLevel": "medium"
-    }
-  },
   "pluginConfigs": {
     "agents-md@builtin": {
       "options": {
