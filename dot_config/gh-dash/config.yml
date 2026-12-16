@@ -121,6 +121,19 @@ keybindings:
         gh pr ready --repo {{.RepoName}} {{.PrNumber}} --undo;
         end
         '
+    - key: V
+      name: toggle my review request
+      command: >
+        fish -c '
+        set me (gh api user --jq .login);
+        if gh pr view {{.PrNumber}} --repo {{.RepoName}} --json reviewRequests --jq ".reviewRequests[].login" | string match -q -- $me;
+        echo "Removing $me as reviewer on PR #{{.PrNumber}}...";
+        gh pr edit --repo {{.RepoName}} {{.PrNumber}} --remove-reviewer $me;
+        else;
+        echo "Requesting review from $me on PR #{{.PrNumber}}...";
+        gh pr edit --repo {{.RepoName}} {{.PrNumber}} --add-reviewer $me;
+        end
+        '
     # ── Merge ────────────────────────────────────
     - key: m
       name: merge (squash)
