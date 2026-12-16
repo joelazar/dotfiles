@@ -1,0 +1,5 @@
+# Read by every zsh (login, interactive, scripts), unlike .zshrc.
+# Values come from .chezmoidata/env.yaml, shared with fish and bash.
+{{ range $name, $value := merge (dict) .env (get .profileEnv .profile | default dict) -}}
+export {{ $name }}="{{ $value }}"
+{{ end -}}

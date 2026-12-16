@@ -24,7 +24,6 @@ bootstrap.sh
 
 {{ if eq .profile "mac" }}
 # Linux only. The Mac's pi AGENTS.md is a symlink into ~/Code/joelazar/agents-md.
-.bash_profile
 .local/bin/copy
 .local/bin/update-host
 .pi/agent/AGENTS.md
@@ -74,6 +73,7 @@ bootstrap.sh
 !.local/bin/update-host
 .local/lib
 .summarize
+.zshenv
 .zshrc
 Library
 {{ end }}
