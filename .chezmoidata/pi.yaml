@@ -21,8 +21,6 @@ piPackages:
   # tuicr is not installed on the Linux boxes.
   - repo: joelazar/pi-tuicr
     macOnly: true
-  - repo: ayghri/i-have-adhd
-  - repo: DietrichGebert/ponytail
   - repo: dimk90/pi-context-view
 
 pi:

@@ -178,9 +178,7 @@
   },
   "enabledPlugins": {
     "cc-plugin-you-should-know@builtin": true,
-    "cowork-plugin-management@synced": false,
-    "ponytail@ponytail": false,
-    "i-have-adhd@i-have-adhd": false
+    "cowork-plugin-management@synced": false
   },
   "extraKnownMarketplaces": {
     "anthropic-agent-skills": {
@@ -189,18 +187,6 @@
         "repo": "anthropics/skills"
       },
       "autoUpdate": true
-    },
-    "ponytail": {
-      "source": {
-        "source": "github",
-        "repo": "DietrichGebert/ponytail"
-      }
-    },
-    "i-have-adhd": {
-      "source": {
-        "source": "github",
-        "repo": "ayghri/i-have-adhd"
-      }
     }
   },
   "outputStyle": "Concise",

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # pi-oneshot [pi args...]: run `pi -p` for scripted one-shot generation, isolated
-# from session-wide prompt injectors (i-have-adhd/ponytail packages, AGENTS.md,
+# from session-wide prompt injectors (packages, AGENTS.md,
 # skill discovery). Those make models reply with chatty "Next:" refusals instead
 # of the raw output a script expects.
 set -euo pipefail

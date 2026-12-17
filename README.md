@@ -154,7 +154,7 @@ The `packages` list pulls in standalone packages:
 - [joelazar/pi-nvim](https://github.com/joelazar/pi-nvim), open Neovim from inside a session, landing on changed files
 - [joelazar/pi-review](https://github.com/joelazar/pi-review), a `/review` and `/end-review` code review workflow
 - [joelazar/pi-copy-block](https://github.com/joelazar/pi-copy-block), copy a code block out of the last reply
-- third-party: `pi-guardrails`, `visual-explainer`, `pi-claude-code-use`, `session-recall`, and `i-have-adhd`
+- third-party: `pi-guardrails`, `visual-explainer`, `pi-claude-code-use`, and `session-recall`
 
 Only [`dot_pi/private_agent/extensions/guardrails.json.tmpl`](dot_pi/private_agent/extensions/guardrails.json.tmpl) stays here, since it configures the third-party `pi-guardrails` package rather than an extension of mine.
 
