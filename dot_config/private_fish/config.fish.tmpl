@@ -1,6 +1,16 @@
 if test -e $HOME/.config/fish/.local.fish
     source $HOME/.config/fish/.local.fish
 end
+{{- if eq .profile "mac" }}
+
+# Homebrew ssh-agent (LaunchAgent com.joelazar.ssh-agent) instead of Apple's,
+# which can't hold ML-DSA keys. Overrides the socket Rex hands to each tab.
+# Above the is-interactive return: Rex builds a tab's environment from a
+# non-interactive login shell, so programs it starts directly (pi) need it too.
+if test -S $HOME/.local/state/ssh/agent.sock
+    set -gx SSH_AUTH_SOCK $HOME/.local/state/ssh/agent.sock
+end
+{{- end }}
 
 if not status is-interactive
     return
@@ -36,12 +46,6 @@ fish_add_path $HOME/.omlx/bin
 
 # SSH environment file
 set -gx SSH_ENV $HOME/.ssh/environment
-
-# Homebrew ssh-agent (LaunchAgent com.joelazar.ssh-agent) instead of Apple's,
-# which can't hold ML-DSA keys. Overrides the socket Rex hands to each tab.
-if test -S $HOME/.local/state/ssh/agent.sock
-    set -gx SSH_AUTH_SOCK $HOME/.local/state/ssh/agent.sock
-end
 {{ end }}
 # FZF options
 set -gx FD_DEFAULT_COMMAND 'fd --hidden --follow'
