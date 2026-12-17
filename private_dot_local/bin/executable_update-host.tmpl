@@ -62,3 +62,11 @@ fi
 step "pi"
 # --all also updates installed pi extensions and packages.
 pi update --all
+{{- if eq .profile "exe" }}
+
+step "mo clean"
+mo clean
+
+step "mo optimize"
+mo optimize
+{{- end }}
