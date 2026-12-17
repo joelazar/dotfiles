@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# Log Homebrew installs, upgrades and removals by diffing installed versions
+# against the last snapshot.
+#   brew-history           show the log
+#   brew-history record    diff against the last snapshot and append changes
+set -euo pipefail
+
+state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/brew-history"
+log_file="$state_dir/history.log"
+snapshot_file="$state_dir/snapshot"
+
+current_versions() {
+	# "name version" per line; formulae keep the newest installed version
+	{
+		command brew list --formula --versions | awk '{print $1, $NF}'
+		command brew list --cask --versions | awk '{print "cask:" $1, $NF}'
+	} | sort
+}
+
+record_changes() {
+	mkdir -p "$state_dir"
+	local now new
+	now=$(date '+%Y-%m-%d %H:%M')
+	new=$(current_versions)
+
+	if [[ ! -f $snapshot_file ]]; then
+		printf '%s\n' "$new" >"$snapshot_file"
+		echo "$now  snapshot initialised ($(wc -l <"$snapshot_file" | tr -d ' ') packages)" >>"$log_file"
+		return
+	fi
+
+	awk -v now="$now" '
+		NR == FNR { old[$1] = $2; next }
+		{
+			if (!($1 in old)) printf "%s  installed  %s %s\n", now, $1, $2
+			else if (old[$1] != $2) printf "%s  upgraded   %s %s -> %s\n", now, $1, old[$1], $2
+			delete old[$1]
+		}
+		END { for (n in old) printf "%s  removed    %s %s\n", now, n, old[n] }
+	' "$snapshot_file" - <<<"$new" >>"$log_file"
+
+	printf '%s\n' "$new" >"$snapshot_file"
+}
+
+case "${1:-show}" in
+record) record_changes ;;
+show)
+	if [[ -f $log_file ]]; then cat "$log_file"; else echo "No history yet: $log_file"; fi
+	;;
+*)
+	echo "usage: brew-history [show|record]" >&2
+	exit 1
+	;;
+esac

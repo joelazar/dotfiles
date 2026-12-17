@@ -15,6 +15,9 @@ ignore_failures = ["git_repos"]
 "save-to-spotify" = "command -v save-to-spotify >/dev/null && save-to-spotify update || true"
 "Custom update script" = "custom-update"
 
+[post_commands]
+"Brew history" = "brew-history record"
+
 [brew]
 autoremove = true
 

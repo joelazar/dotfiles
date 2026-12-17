@@ -38,6 +38,7 @@ bootstrap.sh
 .config/eza
 .config/fastfetch
 .config/fish/completions
+.config/fish/functions/brew.fish
 .config/fish/functions/claude-personal.fish
 .config/fish/functions/diff.fish
 .config/fish/functions/gwt.fish
