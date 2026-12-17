@@ -203,6 +203,58 @@ rex.bind("cmd+alt+shift+o", "expand_all_sessions")
 ------------------------------------------------------------------------
 -- Panes
 ------------------------------------------------------------------------
+-- Split in the focused pane's directory. The built-in pane.split falls back to ~
+-- when the anchor is a pane so new (~0.2s) its shell hasn't reported a cwd yet,
+-- so rapid splits landed in ~. Remember the cwd each new pane was started in.
+local split_cwds = {}
+local function url_decode(s)
+  return (s:gsub("%%(%x%x)", function(h)
+    return string.char(tonumber(h, 16))
+  end))
+end
+local function pane_cwd(block_id)
+  local r = rex.block.call(terminal, "pwd", { block_id = block_id })
+  local path = r and r.pwd and r.pwd:match("^file://[^/]*(/.*)$")
+  if path then
+    return url_decode(path)
+  end
+  local p = rex.block.call(terminal, "process", { block_id = block_id })
+  return (p and p.foreground and p.foreground.cwd) or split_cwds[block_id]
+end
+
+local split_dirs = {
+  right = { "horizontal", "after" },
+  left = { "horizontal", "before" },
+  down = { "vertical", "after" },
+  up = { "vertical", "before" },
+}
+rex.action({
+  name = "split_here",
+  title = "Split Pane in Same Directory",
+  category = "Pane",
+  args = { direction = "string" },
+  run = function(ctx, args)
+    local d = split_dirs[args.direction] or error("bad direction: " .. tostring(args.direction), 0)
+    local cwd = ctx.block_id and pane_cwd(ctx.block_id)
+    local s, err = rex.session.new_split({
+      anchor_id = ctx.block_id,
+      direction = d[1],
+      side = d[2],
+      focus = true,
+      layout = rex.layout.block({ flavor = "com.superlogical.terminal.shell", options = { cwd = cwd } }),
+    })
+    if s == nil then
+      error(err, 0)
+    end
+    split_cwds[s.block_ids[1]] = cwd
+  end,
+})
+rex.bind("cmd+d", "split_here", { direction = "right" })
+rex.bind("shift+cmd+d", "split_here", { direction = "down" })
+rex.bind("shift+cmd+right", "split_here", { direction = "right" })
+rex.bind("shift+cmd+left", "split_here", { direction = "left" })
+-- shift+cmd+up/down scroll (below)
+
 rex.bind("cmd+ctrl+h", "pane.focus.left")
 rex.bind("cmd+ctrl+j", "pane.focus.down")
 rex.bind("cmd+ctrl+k", "pane.focus.up")
