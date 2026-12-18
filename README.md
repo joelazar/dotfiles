@@ -35,7 +35,7 @@ A few quick facts:
 - **Platforms:** macOS, plus Linux profiles for exe.dev and the Steam Deck (see [Linux boxes](#linux-boxes-))
 - **Dotfile manager:** [chezmoi](https://www.chezmoi.io/)
 - **Bootstrap path:** [`bootstrap.sh`](bootstrap.sh)
-- **First-run automation:** [`run_once_install_packages.sh.tmpl`](.chezmoiscripts/run_once_install_packages.sh.tmpl), [`run_once_settings.sh.tmpl`](.chezmoiscripts/run_once_settings.sh.tmpl), plus `run_onchange_*` scripts for cloning my repos to `~/Code/joelazar` ([`run_onchange_before_clone-repos.sh.tmpl`](.chezmoiscripts/run_onchange_before_clone-repos.sh.tmpl)), default apps, CleanShot, `pmset` sudoers, and Node native module rebuilds
+- **First-run automation:** [`run_once_install_packages.sh.tmpl`](.chezmoiscripts/run_once_install_packages.sh.tmpl), [`run_once_settings.sh.tmpl`](.chezmoiscripts/run_once_settings.sh.tmpl), plus `run_onchange_*` scripts for cloning my repos to `~/Code/joelazar` ([`run_onchange_before_clone-repos.sh.tmpl`](.chezmoiscripts/run_onchange_before_clone-repos.sh.tmpl)), default apps, CleanShot, and `pmset` sudoers
 - **Theme:** Catppuccin Mocha across most of the stack
 - **Fonts:** Maple Mono / Maple Mono NF
 
@@ -48,8 +48,11 @@ A few quick facts:
 | [`dot_config/`](dot_config/)                       | App and CLI configuration for tools like Fish, Ghostty, Yazi, Television, Starship, Mise, Lazygit, pgcli, Wireshark, and more |
 | [`dot_pi/`](dot_pi/)                               | Pi agent configuration, prompts, themes, skills, and extension config                                                         |
 | [`dot_claude/`](dot_claude/)                       | Claude Code configuration                                                                                                     |
+| [`dot_claude-personal/`](dot_claude-personal/)     | Claude Code configuration for the personal account                                                                            |
+| [`dot_codex/`](dot_codex/)                         | Codex settings, merged into the app-owned `config.toml`                                                                       |
+| [`dot_gemini/`](dot_gemini/)                       | Antigravity CLI (`agy`) settings, merged into the app-owned file                                                              |
 | [`private_dot_local/bin/`](private_dot_local/bin/) | Personal utility scripts                                                                                                      |
-| [`scripts/`](scripts/)                             | Shared helper scripts used by install/setup flows, including `pi-packages-update`                                             |
+| [`scripts/`](scripts/)                             | Shared helper scripts used by install/setup flows                                                                             |
 | [`Brewfile`](Brewfile)                             | Homebrew packages, casks, and npm globals                                                                                     |
 
 ---
@@ -66,7 +69,7 @@ That setup includes:
 - [Starship](https://starship.rs/) prompt with `mise`, `sudo`, and Yazi indicators via [`dot_config/starship.toml`](dot_config/starship.toml)
 - [Atuin](https://github.com/atuinsh/atuin) for history
 - [Zoxide](https://github.com/ajeetdsouza/zoxide) for smarter directory jumping
-- [Mise](https://mise.jdx.dev/) for runtime management via [`dot_config/mise/config.toml`](dot_config/mise/config.toml)
+- [Mise](https://mise.jdx.dev/) for runtime management via [`dot_config/mise/config.toml.tmpl`](dot_config/mise/config.toml.tmpl)
 - [Television](https://github.com/alexpasmantier/television) shell integration so `Ctrl+T` opens context-aware pickers instead of a generic file list
 
 The terminal is [Ghostty](https://ghostty.org/), configured in [`dot_config/ghostty/config`](dot_config/ghostty/config). It uses Catppuccin Mocha, Maple Mono NF, split navigation shortcuts, a huge scrollback buffer, and keybinds to dump the scrollback into an editor or the browser.
@@ -121,43 +124,47 @@ A lot of this repo is devoted to AI-assisted development. That part has grown qu
 
 This repo currently tracks config for:
 
-- [Claude Code](https://docs.anthropic.com/en/docs/build-with-claude/claude-code) in [`dot_claude/`](dot_claude/)
+- [Claude Code](https://docs.anthropic.com/en/docs/build-with-claude/claude-code) in [`dot_claude/`](dot_claude/), plus a personal account profile in [`dot_claude-personal/`](dot_claude-personal/)
 - [Pi](https://github.com/earendil-works/pi-mono) in [`dot_pi/`](dot_pi/)
+- [Codex](https://openai.com/codex/) settings in [`dot_codex/`](dot_codex/), merged into the live `config.toml` because the Codex app writes most of it (Mac only)
+- [OpenCode](https://opencode.ai/) config in [`dot_config/opencode/`](dot_config/opencode/) (Mac only)
 - [Antigravity CLI](https://github.com/google-antigravity/antigravity-cli) (`agy`) settings in [`dot_gemini/antigravity-cli/`](dot_gemini/antigravity-cli/), merged into the live file so workspaces trusted from inside `agy` are kept (Mac only)
 - [llama.cpp](https://github.com/ggml-org/llama.cpp) (`llama-server`) for local models in router mode (pi: `/llama`, `/model`), kept running by a launch agent; GGUFs live in `~/Models`, decision models in `~/Models/decision` (paths set in `presets.ini`), TTS models in `~/Models/voice`
 - [oMLX](https://github.com/jundot/omlx) (DMG app, not Homebrew: the formula only builds the Metal kernels Qwen4 needs with full Xcode) serving MLX models from `~/Models/mlx` on `http://127.0.0.1:8000` (pi provider `omlx` in `models.json`, admin UI at `/admin`). Qwen4-35B-A3B runs as `mlx-community/Qwen4-35B-A3B-oQ4e-mtp` with DFlash (`RadixArk/Qwen4-35B-A3B-Dflash2` drafter), the n-gram table on SSD and 8-bit KV; those per-model settings live in oMLX's own `~/.omlx`, untracked
 
-Claude Code, Codex, OpenCode and Antigravity are configured on the Mac only; the Linux profiles get pi. Codex settings live in [`dot_codex/`](dot_codex/), merged into the live `config.toml` because the Codex app writes most of it. Topgrade updates all of these agents (brew step) plus Pi's local packages.
+Claude Code, Codex, OpenCode and Antigravity are configured on the Mac only; the Linux profiles get pi. Topgrade updates all of these agents (brew step) plus Pi's local packages.
 
 ### Pi agent 🥧
 
 Pi is where most of the custom work happens.
 
-The config in [`dot_pi/agent/`](dot_pi/agent/) includes:
+The config in [`dot_pi/private_agent/`](dot_pi/private_agent/) includes:
 
-- Catppuccin Mocha theme in [`dot_pi/agent/themes/`](dot_pi/agent/themes/)
-- local model definitions in [`dot_pi/agent/models.json`](dot_pi/agent/models.json)
+- Catppuccin Mocha theme in [`dot_pi/private_agent/themes/`](dot_pi/private_agent/themes/)
+- local model definitions in [`dot_pi/private_agent/models.json.tmpl`](dot_pi/private_agent/models.json.tmpl)
 - guardrails for secrets, sensitive files, and permissions in [`dot_pi/private_agent/extensions/guardrails.json.tmpl`](dot_pi/private_agent/extensions/guardrails.json.tmpl)
-- tracked agent settings in [`dot_pi/agent/private_settings.json`](dot_pi/agent/private_settings.json)
+- managed settings in [`dot_pi/private_agent/modify_settings.json.tmpl`](dot_pi/private_agent/modify_settings.json.tmpl), merged with the per-profile values and packages from [`.chezmoidata/pi.yaml`](.chezmoidata/pi.yaml)
 
-Models cycle forward with `ctrl+space` via [`dot_pi/agent/keybindings.json`](dot_pi/agent/keybindings.json). The enabled set lives in `enabledModels` in the managed settings.
+Models cycle forward with `ctrl+space` via [`dot_pi/private_agent/keybindings.json`](dot_pi/private_agent/keybindings.json). The enabled set lives in `enabledModels` in the managed settings.
 
 ### Pi extensions 🧩
 
-My extensions live in their own repos and are wired in through `private_settings.json`.
+My extensions live in their own repos and are listed once in `piPackages` in [`.chezmoidata/pi.yaml`](.chezmoidata/pi.yaml). The Mac loads the `joelazar/*` ones from their checkouts under `~/Code`; the Linux boxes install everything over `git:` and skip the Mac-only entries.
 
-The `extensions` list loads individual entries from [joelazar/pi-extensions](https://github.com/joelazar/pi-extensions), the personal collection: `sandbox`, `context`, `split-fork`, `spawn`, `commit`, `pr-create`, `cwd-history`, `export-md`, `save-md`, `anthropic-extra`, `web-tools`, `rtk`, `ask-user`, `skill-toggle`, `thinking-back`, `footer`, and `btw`.
+[joelazar/pi-extensions](https://github.com/joelazar/pi-extensions) is the personal collection, loaded as a whole package: `anthropic-extra`, `ask-user`, `commit`, `editor-enhancements`, `export-md`, `footer`, `guardrails-classifier`, `pr-create` (Mac only), `redact`, `rtk`, `scoped-skills`, `session-name`, `session-recall`, `skill-autocomplete`, `skill-toggle`, `split-fork`, `subq`, `thinking-back`, and `web-tools`.
 
-The `packages` list pulls in standalone packages:
+The other packages:
 
-- [joelazar/pi-tuicr](https://github.com/joelazar/pi-tuicr), review the diff in tuicr and send the comments back to pi
+- [joelazar/pi-tuicr](https://github.com/joelazar/pi-tuicr), review the diff in tuicr and send the comments back to pi (Mac only)
 - [joelazar/pi-lazygit](https://github.com/joelazar/pi-lazygit), open lazygit from inside a session
 - [joelazar/pi-nvim](https://github.com/joelazar/pi-nvim), open Neovim from inside a session, landing on changed files
 - [joelazar/pi-review](https://github.com/joelazar/pi-review), a `/review` and `/end-review` code review workflow
 - [joelazar/pi-copy-block](https://github.com/joelazar/pi-copy-block), copy a code block out of the last reply
-- third-party: `pi-guardrails`, `visual-explainer`, `pi-claude-code-use`, and `session-recall`
+- [joelazar/pi-guardrails](https://github.com/joelazar/pi-guardrails), shared guardrails policies and shell gate
+- [joelazar/pi-claude-code](https://github.com/joelazar/pi-claude-code) and `joelazar/pi-claude-code-use` (private), the Claude Code provider (Mac only)
+- [dimk90/pi-context-view](https://github.com/dimk90/pi-context-view), show context-window usage
 
-Only [`dot_pi/private_agent/extensions/guardrails.json.tmpl`](dot_pi/private_agent/extensions/guardrails.json.tmpl) stays here, since it configures the third-party `pi-guardrails` package rather than an extension of mine.
+Only [`dot_pi/private_agent/extensions/guardrails.json.tmpl`](dot_pi/private_agent/extensions/guardrails.json.tmpl) stays here, since it configures the separate `pi-guardrails` package rather than an extension of mine.
 
 ### Agent skills 🎯
 
@@ -247,9 +254,9 @@ The same source applies to Linux. [`.chezmoi.toml.tmpl`](.chezmoi.toml.tmpl) com
 | Rex | `rex` in `~/.local/bin` (stable channel), run by `rex server install -- --tailscale`, Rex's built-in Tailscale node; no `tailscaled` on the box. The node is tagged `tag:rex-server`, so the ACL below keeps boxes out of each other's Rex |
 | exe system | apt (`jq`, `xz-utils`), daily security updates, weekly `exeuntu update pi` |
 | Deck system | 8G swap, GE-Proton as the global Steam Play tool, ProtonVPN WireGuard profiles from `~/.config/protonvpn/*.conf` |
-| Updates | `update-host`: OS (SteamOS and flatpak, or apt), `chezmoi update`, `mise upgrade`, yazi plugins, Rex, `pi update` |
+| Updates | `update-host`: OS (SteamOS and flatpak, or apt), `chezmoi update`, `mise upgrade`, yazi plugins, Rex, `pi update --all`, and on exe `mo clean` / `mo optimize` |
 
-Setup scripts in [`.chezmoiscripts/`](.chezmoiscripts/) render empty for the profiles they don't belong to, and chezmoi skips empty scripts. The numbered `after_` scripts run in order: mise tools, fish plugins, yazi plugins, bat cache, Rex, pi.
+Setup scripts in [`.chezmoiscripts/`](.chezmoiscripts/) render empty for the profiles they don't belong to, and chezmoi skips empty scripts. On Linux the numbered `after_` scripts run in order: mise tools, fish plugins, yazi plugins, bat cache, Rex, pi. The ssh-agent, browse, Claude Personal app and rtk hook scripts are Mac-only.
 
 ### Bootstrap
 
