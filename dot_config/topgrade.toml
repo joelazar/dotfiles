@@ -16,8 +16,9 @@ ignore_failures = ["git_repos"]
 # Cache cleanups mo clean doesn't cover (prek) or that it leaves alone (mise, docker)
 "prek gc" = "command -v prek >/dev/null && prek cache gc || true"
 "mise prune" = "mise prune -y"
-# Dangling images and build cache only; skipped when colima isn't running
-"Docker prune" = "docker info >/dev/null 2>&1 && docker image prune -f && docker builder prune -f || true"
+# Dangling images and build cache only; skipped when colima isn't running.
+# fstrim hands the freed blocks back to macOS, or the VM disk never shrinks.
+"Docker prune" = "docker info >/dev/null 2>&1 && docker image prune -f && docker builder prune -f && colima ssh -- sudo fstrim -a || true"
 "Custom update script" = "custom-update"
 
 [post_commands]
