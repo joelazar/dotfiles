@@ -174,7 +174,6 @@ Packages are listed in the [`Brewfile`](Brewfile). On first apply, [`run_once_in
 Some notable pieces from the current setup:
 
 - Node globals installed by Homebrew bundle `npm` entries: Pi, `gondolin`, `ccusage`, `defuddle`, `knap`, `npm-check`, `obsidian-headless`, and `browse` (`@opencode/browse`, wired into Claude, Claude Desktop, pi and OpenCode by `run_onchange_after_60-browse.sh.tmpl`)
-  - `.chezmoiscripts/run_onchange_rebuild-node-native-modules.sh.tmpl` rebuilds native addons (e.g. `better-sqlite3`) of global npm packages whenever the Node ABI changes
 - UV tools installed with extra dependencies: `ansible-core` (with `ansible` and `netaddr`), `pgcli` (with Catppuccin styling and `psycopg[binary]`), and `pylatexenc` for inline LaTeX rendering in Neovim
 - GitHub CLI plugin `gh-stack` (`gh-dash` runs from my fork in `~/Code/joelazar/gh-dash`)
 - Yazi plugins `toggle-pane`, `smart-filter`, `diff`, `git`, `ouch`, `smart-enter`, and `fr`
@@ -336,7 +335,6 @@ Most of the personal helpers live in [`private_dot_local/bin/`](private_dot_loca
 | [`toggle-lid-sleep`](private_dot_local/bin/executable_toggle-lid-sleep)       | Raycast script that toggles clamshell sleep                                                               |
 | [`transcribe`](private_dot_local/bin/executable_transcribe)                   | Local audio transcription via Hex (Orukeet), optional markdown output, asks for the language if not given |
 | [`untilfail`](private_dot_local/bin/executable_untilfail)                     | Repeats a command until it fails                                                                          |
-| [`workspace-tabs`](private_dot_local/bin/executable_workspace-tabs)           | Opens the daily terminal workspace: Obsidian vault in nvim plus gh-dash                                   |
 | [`wtfport`](private_dot_local/bin/executable_wtfport)                         | Shows what is listening on a port and can kill it                                                         |
 
 The restic scripts share [`private_dot_local/lib/restic-common.sh`](private_dot_local/lib/restic-common.sh). Shared shell helpers used by the setup scripts live in [`scripts/utils`](scripts/utils) and [`scripts/utils_install`](scripts/utils_install).

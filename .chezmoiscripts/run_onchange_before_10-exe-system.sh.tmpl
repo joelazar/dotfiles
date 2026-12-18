@@ -27,8 +27,8 @@ export DEBIAN_FRONTEND=noninteractive
 EOF
 sudo chmod 0755 /etc/cron.daily/security-updates
 
-# exeuntu bakes claude, codex and pi into the image, outside apt, and
-# `exeuntu update` is the supported way to move them on a long-lived box.
+# exeuntu bakes pi into the image, outside apt, and `exeuntu update` is the
+# supported way to move it on a long-lived box.
 if command -v exeuntu >/dev/null; then
     sudo tee /etc/cron.weekly/update-agents >/dev/null <<'EOF'
 #!/bin/sh
@@ -36,7 +36,6 @@ exec 9>/run/lock/agent-updates.lock
 flock -n 9 || exit 0
 {
 	echo "=== $(date -Is) agent update ==="
-	exeuntu update claude
 	sudo -u {{ .chezmoi.username }} exeuntu update pi --home {{ .chezmoi.homeDir }}
 } >> /var/log/agent-updates.log 2>&1
 EOF
