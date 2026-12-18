@@ -19,6 +19,8 @@ ask_for_confirmation "Run Mole?"
 if answer_is_yes; then
     mo clean
     mo optimize
+    # App updates restore Intel code; originals go to Trash (emptied below)
+    mo slim
 fi
 
 ask_for_confirmation "Run Restic backup?"

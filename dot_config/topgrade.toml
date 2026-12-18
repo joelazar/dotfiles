@@ -13,6 +13,11 @@ ignore_failures = ["git_repos"]
 "Pi" = "pi update --all && pi update --models"
 "Mason" = "nvim --headless +MasonUpdateAll +qa"
 "save-to-spotify" = "command -v save-to-spotify >/dev/null && save-to-spotify update || true"
+# Cache cleanups mo clean doesn't cover (prek) or that it leaves alone (mise, docker)
+"prek gc" = "command -v prek >/dev/null && prek cache gc || true"
+"mise prune" = "mise prune -y"
+# Dangling images and build cache only; skipped when colima isn't running
+"Docker prune" = "docker info >/dev/null 2>&1 && docker image prune -f && docker builder prune -f || true"
 "Custom update script" = "custom-update"
 
 [post_commands]
