@@ -1,0 +1,74 @@
+#!/bin/bash
+# Renders ~/.codex/config.toml. The Codex app owns most of that file (MCP servers
+# with version-pinned paths, plugin marketplaces, hook trust hashes, notify), so
+# the keys below are deep-merged over the live file and everything else is kept.
+# Needs tomlq from python-yq (Brewfile).
+set -euo pipefail
+
+IFS= read -r -d '' managed <<'TOML' || true
+model                  = "gpt-6-luna"
+model_reasoning_effort = "medium"
+approval_policy        = "on-request"
+personality            = "friendly"
+
+[tui]
+status_line = [
+  "model-with-reasoning",
+  "current-dir",
+  "git-branch",
+  "context-remaining",
+]
+show_tooltips = false
+
+[features]
+js_repl  = false
+memories = true
+
+[memories]
+generate_memories = true
+use_memories      = true
+
+[plugins."github@openai-curated"]
+enabled = true
+
+[desktop]
+appearanceTheme                     = "dark"
+appearanceDarkCodeThemeId           = "catppuccin"
+usePointerCursors                   = false
+composerEnterBehavior               = "cmdIfMultiline"
+preventSleepWhileRunning            = true
+keepRemoteControlAwakeWhilePluggedIn = true
+git-branch-prefix                   = ""
+git-commit-instructions             = "check my previous commits styling and follow that when you make commits"
+git-pr-instructions                 = "when you open up pull request, summarize the changes in a couple of bullet points, make them concise"
+default-service-tier                = "priority"
+dock-icon-preference                = "codex-system"
+conversationDetailMode              = "STEPS_PROSE"
+show-context-window-usage           = true
+realtimeVoiceScreenContextEnabled   = false
+mac-menu-bar-enabled                = false
+confirm-before-close                = "never"
+
+[desktop.open-in-target-preferences]
+global = "zed"
+
+# Catppuccin Mocha
+[desktop.appearanceDarkChromeTheme]
+accent         = "#cba6f7"
+contrast       = 60
+ink            = "#cdd6f4"
+opaqueWindows  = false
+surface        = "#1e1e2e"
+
+[desktop.appearanceDarkChromeTheme.semanticColors]
+diffAdded   = "#a6e3a1"
+diffRemoved = "#f38ba8"
+skill       = "#cba6f7"
+
+[projects."{{ .chezmoi.sourceDir }}"]
+trust_level = "trusted"
+TOML
+
+managed=$(printf '%s' "$managed" | tomlq -c .)
+# shellcheck disable=SC2016 # jq variable, not shell
+tomlq -t --argjson managed "$managed" '(. // {}) * $managed'
