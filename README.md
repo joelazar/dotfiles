@@ -123,10 +123,11 @@ This repo currently tracks config for:
 
 - [Claude Code](https://docs.anthropic.com/en/docs/build-with-claude/claude-code) in [`dot_claude/`](dot_claude/)
 - [Pi](https://github.com/earendil-works/pi-mono) in [`dot_pi/`](dot_pi/)
+- [Antigravity CLI](https://github.com/google-antigravity/antigravity-cli) (`agy`) settings in [`dot_gemini/antigravity-cli/`](dot_gemini/antigravity-cli/), merged into the live file so workspaces trusted from inside `agy` are kept (Mac only)
 - [llama.cpp](https://github.com/ggml-org/llama.cpp) (`llama-server`) for local models in router mode (pi: `/llama`, `/model`), kept running by a launch agent; GGUFs live in `~/Models`, decision models in `~/Models/decision` (paths set in `presets.ini`), TTS models in `~/Models/voice`
 - [oMLX](https://github.com/jundot/omlx) (DMG app, not Homebrew: the formula only builds the Metal kernels Qwen4 needs with full Xcode) serving MLX models from `~/Models/mlx` on `http://127.0.0.1:8000` (pi provider `omlx` in `models.json`, admin UI at `/admin`). Qwen4-35B-A3B runs as `mlx-community/Qwen4-35B-A3B-oQ4e-mtp` with DFlash (`RadixArk/Qwen4-35B-A3B-Dflash2` drafter), the n-gram table on SSD and 8-bit KV; those per-model settings live in oMLX's own `~/.omlx`, untracked
 
-Codex and Antigravity CLI are installed from the Brewfile but carry no tracked config. Topgrade updates all of these agents (brew step) plus Pi's local packages.
+Codex is installed from the Brewfile but carries no tracked config. Topgrade updates all of these agents (brew step) plus Pi's local packages.
 
 ### Pi agent 🥧
 

@@ -70,6 +70,7 @@ bootstrap.sh
 .config/yt-dlp
 .linear
 .local/bin/*
+.gemini
 !.local/bin/copy
 !.local/bin/git-default-branch
 !.local/bin/git-get

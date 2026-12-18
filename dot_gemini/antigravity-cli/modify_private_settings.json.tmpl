@@ -1,0 +1,31 @@
+#!/bin/bash
+# Renders ~/.gemini/antigravity-cli/settings.json for Antigravity CLI (agy).
+# The keys below win over the live file; everything else agy writes is kept.
+# trustedWorkspaces is a union, so folders trusted from inside agy survive an apply.
+# The Google login lives in the macOS Keychain (gemini/antigravity), not here.
+set -euo pipefail
+
+current=$(cat)
+[ -n "$current" ] || current='{}'
+
+IFS= read -r -d '' managed <<'JSON' || true
+{
+  "copyOnSelect": false,
+  "enableTerminalSandbox": true,
+  "model": "Gemini 4 Hydrogen (High)",
+  "runningLightSpeed": "off",
+  "showFeedbackSurvey": false,
+  "showTips": false,
+  "trustedWorkspaces": [
+    "{{ .chezmoi.sourceDir }}",
+    "{{ .chezmoi.homeDir }}/Obsidian"
+  ],
+  "verbosity": "low"
+}
+JSON
+
+jq -n --argjson cur "$current" --argjson managed "$managed" '
+  ($managed.trustedWorkspaces + ($cur.trustedWorkspaces // [])) as $ws
+  | $cur + $managed
+  | .trustedWorkspaces = reduce $ws[] as $w ([]; if index([$w]) then . else . + [$w] end)
+'
