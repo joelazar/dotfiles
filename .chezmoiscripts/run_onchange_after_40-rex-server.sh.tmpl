@@ -35,6 +35,10 @@ ExecStart=%h/.local/bin/rex server run --log-format text --tailscale --tailscale
     --tailscale-advertise-tag tag:rex-server --tailscale-allow-tailnet-members
 EOF
 systemctl --user daemon-reload
+# The installer only enables the socket, so remote Tailscale access stays dead
+# after a reboot until something local pokes the Unix socket. Enable the
+# service too so the server is up right away.
+systemctl --user enable rex.service
 systemctl --user restart rex.service
 
 # First start only: the node waits for a browser sign-in. The server keeps the
