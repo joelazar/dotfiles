@@ -24,6 +24,7 @@ bootstrap.sh
 
 {{ if eq .profile "mac" }}
 # Linux only. The Mac's pi AGENTS.md is a symlink into ~/Code/joelazar/agents-md.
+.config/mise/mise.lock
 .local/bin/copy
 .local/bin/update-host
 .pi/agent/AGENTS.md

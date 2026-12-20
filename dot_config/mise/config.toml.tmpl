@@ -18,24 +18,26 @@ idiomatic_version_file_enable_tools = ["node"]
 minimum_release_age = "7d"
 trusted_config_paths = ["~/Code/joelazar"]
 
+# Exact versions so `mise upgrade` leaves ~/.config/mise/mise.lock (managed by
+# chezmoi, with checksums) alone; bump here and rerun `mise lock --global`.
 [tools]
-node = "26"
+node = "26.15.0"
 # Bare `neovim` resolves to vfox:, which needs a plugin.
-"aqua:neovim/neovim" = "latest"
-"github:fish-shell/fish-shell" = "latest"
-starship = "latest"
-yazi = "latest"
-lazygit = "latest"
-delta = "latest"
-bat = "latest"
-ripgrep = "latest"
-fd = "latest"
-fzf = "latest"
-btop = "latest"
+"aqua:neovim/neovim" = "0.13.0"
+"github:fish-shell/fish-shell" = "4.9.3"
+starship = "1.28.0"
+yazi = "26.9.1"
+lazygit = "0.68.0"
+delta = "0.24.0"
+bat = "0.27.0"
+ripgrep = "16.0.0"
+fd = "10.5.2"
+fzf = "0.76.0"
+btop = "1.4.8"
 # Archive previews and compression in yazi.
-"github:ouch-org/ouch" = { version = "latest", matching = "unknown-linux-musl.tar.gz" }
+"github:ouch-org/ouch" = { version = "0.8.3", matching = "unknown-linux-musl.tar.gz" }
 # pi's websearch shells out to it; `kagi auth` keeps the token in ~/.config/kagi-cli.
 # pi-extensions' rtk extension rewrites shell commands through it.
-"aqua:rtk-ai/rtk" = "latest"
-"github:Microck/kagi-cli" = { version = "latest", matching = "unknown-linux-gnu.tar.gz" }
+"aqua:rtk-ai/rtk" = "1.4.0"
+"github:Microck/kagi-cli" = { version = "0.25.2", matching = "unknown-linux-gnu.tar.gz" }
 {{- end }}

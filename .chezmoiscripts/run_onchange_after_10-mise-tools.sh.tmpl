@@ -2,10 +2,28 @@
 #!/usr/bin/env bash
 # Install mise into ~/.local/bin and every tool in ~/.config/mise/config.toml.
 # config hash: {{ includeTemplate "dot_config/mise/config.toml.tmpl" . | sha256sum }}
+# lock hash: {{ include "dot_config/mise/mise.lock" | sha256sum }}
 set -euo pipefail
 export PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:$PATH"
 
-command -v mise >/dev/null || curl -fsSL https://mise.run | sh
+# Bootstrap only; `mise self-update` moves it on from here. Hashes are from the
+# release's SHASUMS256.txt.
+install_mise() {
+    local version=v2026.12.10 arch sha tmp
+    case "$(uname -m)" in
+        x86_64) arch=x64 sha=9de5b9bcd0b7e06762581ec0294a6b3bca49da30833a63256287a6ef87572470 ;;
+        aarch64) arch=arm64 sha=c24055395affb92b0382529f5761fe3bb825094b03a5aaca37b91f47d2ba2de5 ;;
+        *) echo "unsupported arch: $(uname -m)" >&2; exit 1 ;;
+    esac
+    tmp=$(mktemp)
+    curl -fsSL -o "$tmp" "https://github.com/jdx/mise/releases/download/$version/mise-$version-linux-$arch"
+    echo "$sha  $tmp" | sha256sum -c --quiet
+    mkdir -p "$HOME/.local/bin"
+    install -m 0755 "$tmp" "$HOME/.local/bin/mise"
+    rm -f "$tmp"
+}
+
+command -v mise >/dev/null || install_mise
 mise install
 mise reshim
 {{ end -}}
