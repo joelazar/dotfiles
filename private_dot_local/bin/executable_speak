@@ -20,8 +20,8 @@ Models live in ~/Models/voice:
 Override with -m/--model (local dir or hf://owner/name) or $SPEAK_MODEL.
 
 Download (once, after accepting the terms on Hugging Face and `hf auth login`):
-  uvx --from huggingface_hub hf download gradium/phonon-40m-en --exclude '*.gguf' --local-dir ~/Models/voice/phonon-40m-en
-  uvx --from huggingface_hub hf download gradium/phonon-voices --exclude 'samples/*' --local-dir ~/Models/voice/phonon-voices
+  uvx --from huggingface_hub==2.7.0 hf download gradium/phonon-40m-en --exclude '*.gguf' --local-dir ~/Models/voice/phonon-40m-en
+  uvx --from huggingface_hub==2.7.0 hf download gradium/phonon-voices --exclude 'samples/*' --local-dir ~/Models/voice/phonon-voices
 """
 from __future__ import annotations
 
