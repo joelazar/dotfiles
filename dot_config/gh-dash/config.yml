@@ -6,6 +6,8 @@ prSections:
     filters: is:open -is:draft review-requested:@me -author:@me -assignee:@me sort:updated-desc updated:>={{ nowModify "-4w" }} -author:renovate[bot] -author:github-actions[bot] -author:dependabot[bot] -author:onomondo-org -author:onomondo-github-actions[bot]
   - title: 👀 Involves me
     filters: is:open -assignee:@me -author:@me involves:@me -is:draft sort:created-desc -author:renovate[bot] -author:github-actions[bot] -author:dependabot[bot]
+  - title: 🔒 My private repos
+    filters: is:open is:private user:joelazar sort:created-desc
     # head: is a prefix match and repeated head: qualifiers are ORed.
   - title: 🚢 Release PRs
     filters: is:open org:onomondo head:release-please--branches-- head:renovate/self-update -head:renovate/self-update/edge sort:created-desc
