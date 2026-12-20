@@ -33,7 +33,9 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Install chezmoi (macOS)
         if: runner.os == 'macOS'
@@ -41,7 +43,17 @@ jobs:
 
       - name: Install chezmoi (Linux)
         if: runner.os == 'Linux'
-        run: sh -c "$(curl -fsLS get.chezmoi.io)" -- -b /usr/local/bin
+        shell: bash
+        env:
+          CHEZMOI_VERSION: v2.75.0
+          # chezmoi-linux-amd64 in the release's chezmoi_<version>_checksums.txt.
+          CHEZMOI_SHA256: 939c4014ba174d7cc8af9080d6f140746454775605fab551badf2877fc09e98a
+        run: |
+          set -euo pipefail
+          curl -fsSL -o "$RUNNER_TEMP/chezmoi" \
+            "https://github.com/twpayne/chezmoi/releases/download/$CHEZMOI_VERSION/chezmoi-linux-amd64"
+          echo "$CHEZMOI_SHA256  $RUNNER_TEMP/chezmoi" | sha256sum -c --quiet
+          sudo install -m 0755 "$RUNNER_TEMP/chezmoi" /usr/local/bin/chezmoi
 
       - name: Apply chezmoi
         shell: bash
@@ -125,7 +137,9 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Install shellcheck
         run: brew install shellcheck
