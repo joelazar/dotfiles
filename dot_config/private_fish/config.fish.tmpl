@@ -1,24 +1,8 @@
-if test -e $HOME/.config/fish/.local.fish
-    source $HOME/.config/fish/.local.fish
-end
-{{- if eq .profile "mac" }}
-
-# Homebrew ssh-agent (LaunchAgent com.joelazar.ssh-agent) instead of Apple's,
-# which can't hold ML-DSA keys. Overrides the socket Rex hands to each tab.
-# Above the is-interactive return: Rex builds a tab's environment from a
-# non-interactive login shell, so programs it starts directly (pi) need it too.
-if test -S $HOME/.local/state/ssh/agent.sock
-    set -gx SSH_AUTH_SOCK $HOME/.local/state/ssh/agent.sock
-end
-{{- end }}
-
-if not status is-interactive
-    return
-end
-
-set -U fish_greeting
-
-fish_vi_key_bindings
+# Environment first, for every fish (login, interactive, `fish -c`, scripts).
+# Agents, Rex and editors spawn non-interactive shells and inherit only what is
+# set above the is-interactive return; tools such as colima pick their state
+# dir from XDG_CONFIG_HOME, so a missing variable silently splits their setup.
+# Interactive-only setup (keybindings, aliases, prompt, hooks) goes below it.
 
 {{ range $name, $value := merge (dict) .env (get .profileEnv .profile | default dict) -}}
 set -gx {{ $name }} "{{ $value }}"
@@ -45,7 +29,22 @@ fish_add_path $HOME/.omlx/bin
 
 # SSH environment file
 set -gx SSH_ENV $HOME/.ssh/environment
-{{ end }}
+
+# Homebrew ssh-agent (LaunchAgent com.joelazar.ssh-agent) instead of Apple's,
+# which can't hold ML-DSA keys. Overrides the socket Rex hands to each tab.
+if test -S $HOME/.local/state/ssh/agent.sock
+    set -gx SSH_AUTH_SOCK $HOME/.local/state/ssh/agent.sock
+end
+
+# colima prefers ~/.colima whenever it exists, even with XDG_CONFIG_HOME set;
+# pin it so a stray ~/.colima can't start a second VM.
+set -gx COLIMA_HOME $XDG_CONFIG_HOME/colima
+
+# zoxide configuration
+set -gx _ZO_ECHO 1
+set -gx _ZO_EXCLUDE_DIRS "$HOME/.cache:$HOME/.local/share/nvim/lazy"
+{{- end }}
+
 # FZF options
 set -gx FD_DEFAULT_COMMAND 'fd --hidden --follow'
 set -gx FZF_DEFAULT_COMMAND "$FD_DEFAULT_COMMAND --exclude .git --exclude node_modules --exclude .venv"
@@ -70,6 +69,24 @@ set -gx FZF_DEFAULT_OPTS '
   --bind "ctrl-y:execute(echo {+} | {{ if eq .profile "mac" }}pbcopy{{ else }}copy{{ end }})"
   --bind \'ctrl-r:transform:if not string match -q "Hidden*" $FZF_PROMPT; echo "change-prompt(Hidden files> )+reload:fd --type f --hidden --follow --no-ignore --color always"; else; echo "change-prompt(Files&Directories> )+reload:fd --hidden --follow --color always --exclude .git --exclude node_modules --exclude .venv"; end\'
 '
+
+# Machine-local overrides; after the shared env so they win.
+if test -e $HOME/.config/fish/.local.fish
+    source $HOME/.config/fish/.local.fish
+end
+
+if not status is-interactive
+    # Shims give scripts and agents the mise tool versions without the prompt
+    # hook, which only fires in interactive shells.
+    mise activate fish --shims | source
+    return
+end
+
+mise activate fish | source
+
+set -U fish_greeting
+
+fish_vi_key_bindings
 
 alias c="clear"
 alias cat="bat"
@@ -97,10 +114,6 @@ alias ll='eza --long --all --color=auto --icons=auto --group-directories-first -
 alias ls='eza --color=auto --icons=auto --group-directories-first'
 alias lzd='lazydocker'
 
-# zoxide configuration
-set -gx _ZO_ECHO 1
-set -gx _ZO_EXCLUDE_DIRS "$HOME/.cache:$HOME/.local/share/nvim/lazy"
-
 # infra
 alias k='kubectl'
 alias tf='tofu'
@@ -112,7 +125,6 @@ alias dremoveall='docker ps -aq | xargs docker rm -fv'
 {{- end }}
 
 starship init fish | source
-mise activate fish | source
 {{- if eq .profile "mac" }}
 zoxide init fish | source
 atuin init fish --disable-up-arrow | source
