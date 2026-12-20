@@ -1,6 +1,7 @@
 {{ if eq .profile "mac" -}}
 [settings]
 idiomatic_version_file_enable_tools = ["node"]
+minimum_release_age = "7d"
 auto_install = true
 trusted_config_paths = ["~/Code/onomondo", "~/Code/joelazar"]
 # Use Homebrew's uv outside projects that pin one; a uv shim with no global
@@ -14,6 +15,7 @@ node = "26"
 # is what survives SteamOS updates.
 [settings]
 idiomatic_version_file_enable_tools = ["node"]
+minimum_release_age = "7d"
 trusted_config_paths = ["~/Code/joelazar"]
 
 [tools]

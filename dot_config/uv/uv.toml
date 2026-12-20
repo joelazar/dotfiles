@@ -1,2 +1,5 @@
 python-preference = "managed"
 link-mode = "clone"
+# Dependency cooldown: skip releases younger than this, so a compromised upload
+# is usually yanked before it gets resolved.
+exclude-newer = "7 days"
