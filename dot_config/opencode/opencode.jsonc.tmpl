@@ -44,7 +44,11 @@
   },
   // exeuntu's /etc/opencode/plugins/exe-dev.js registers the same gateway models again under
   // exe-p-* provider IDs, without reasoning variants; the providers above replace it.
-  "plugins": ["-exe.dev"],
+  // opencode-mobile-notifications sends iOS notifications for OpenCode sessions.
+  "plugins": [
+    "-exe.dev",
+    "opencode-mobile-notifications"
+  ],
 {{- end }}
   // Explains the rtk-condensed shell output; rtk installs the plugin (.chezmoiscripts/run_onchange_after_rtk.sh).
   "instructions": ["~/.config/opencode/RTK.md"],
