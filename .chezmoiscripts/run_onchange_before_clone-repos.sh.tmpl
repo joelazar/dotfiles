@@ -42,7 +42,13 @@ done
 {{- if eq .profile "exe" }}
 
 # Provides pi's exe-dev-* providers. It lives on exe.dev's GitHub proxy, which
-# only the boxes can reach, and is worked on in place.
+# only the boxes can reach, and is worked on in place. exeuntu bakes a plain
+# copy (no .git) into the same path; the checkout replaces it, since pi would
+# otherwise load both.
+exe_dev="{{ .chezmoi.homeDir }}/.pi/agent/extensions/exe-dev"
+if [ -d "$exe_dev" ] && [ ! -d "$exe_dev/.git" ]; then
+    rm -rf "$exe_dev"
+fi
 clone_repo https://github.int.exe.xyz/joelazar/exe-dev.git "{{ .chezmoi.homeDir }}/.pi/agent/extensions/exe-dev"
 {{- end }}
 {{- if ne .profile "mac" }}
