@@ -253,12 +253,12 @@ The same source applies to Linux. [`.chezmoi.toml.tmpl`](.chezmoi.toml.tmpl) com
 | pi models and packages | [`.chezmoidata/pi.yaml`](.chezmoidata/pi.yaml): exe.dev gateway on `exe`, OpenRouter on `deck` |
 | Tailscale (exe) | `tailscaled` on the host from Tailscale's apt repo, signed in as an untagged node owned by me |
 | Rex | `rex` in `~/.local/bin` (stable channel). exe: the personal server adds a `tailnet-serve` socket that Tailscale Serve publishes on `https://<host>.<tailnet>.ts.net`; only the node's owner gets in. Deck: Rex's built-in Tailscale node, tagged `tag:rex-server` (see the ACL below) |
-| OpenCode (exe) | exeuntu's `opencode`, with [`dot_config/opencode/`](dot_config/opencode/) routing the `anthropic`, `openai` and `fireworks-ai` providers through the exe.dev LLM integration (`llm.int.exe.xyz`); no API keys on the box |
+| OpenCode (exe) | exeuntu's `opencode`, with [`dot_config/opencode/`](dot_config/opencode/) routing the `anthropic`, `openai` and `fireworks-ai` providers through the exe.dev LLM integration (`llm.int.exe.xyz`); no API keys on the box. The background server runs as a systemd user unit on `127.0.0.1:4096`, and Tailscale Serve publishes it tailnet-only on `https://<host>.<tailnet>.ts.net:8443` for the mobile app (`opencode pair --url ...`) |
 | exe system | apt (`jq`, `xz-utils`, `tailscale`), daily security updates, weekly `exeuntu update pi` and `exeuntu update opencode` |
 | Deck system | 8G swap, GE-Proton as the global Steam Play tool, ProtonVPN WireGuard profiles from `~/.config/protonvpn/*.conf` |
 | Updates | `update-host`: OS (SteamOS and flatpak, or apt), `chezmoi update`, `mise upgrade`, yazi plugins, Rex, `pi update --all`, and on exe OpenCode, `mo clean` / `mo optimize` |
 
-Setup scripts in [`.chezmoiscripts/`](.chezmoiscripts/) render empty for the profiles they don't belong to, and chezmoi skips empty scripts. On Linux the numbered `after_` scripts run in order: mise tools, fish plugins, yazi plugins, bat cache, Rex, pi. The ssh-agent, browse and Claude Personal app scripts are Mac-only; the rtk hook script also runs on exe, for OpenCode.
+Setup scripts in [`.chezmoiscripts/`](.chezmoiscripts/) render empty for the profiles they don't belong to, and chezmoi skips empty scripts. On Linux the numbered `after_` scripts run in order: mise tools, fish plugins, yazi plugins, bat cache, Rex, OpenCode server, pi. The ssh-agent, browse and Claude Personal app scripts are Mac-only; the rtk hook script also runs on exe, for OpenCode.
 
 ### Bootstrap
 

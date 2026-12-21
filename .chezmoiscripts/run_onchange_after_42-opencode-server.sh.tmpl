@@ -1,0 +1,73 @@
+{{- if eq .profile "exe" -}}
+#!/usr/bin/env bash
+# OpenCode background server for the mobile app, reachable only over Tailscale.
+# Re-runs when this script changes.
+#
+# The server listens on 127.0.0.1:4096 only (fixed so Serve has a stable
+# target; `opencode service` picks a random port by default). Tailscale Serve
+# puts https://<host>.<tailnet>.ts.net:8443 in front of it, tailnet only; 443
+# belongs to Rex (run_onchange_after_40-rex-server). Pair the app with:
+#   opencode pair --url https://<host>.<tailnet>.ts.net:8443
+set -euo pipefail
+export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+port=4096
+https_port=8443
+
+if ! command -v opencode >/dev/null; then
+    echo "==> opencode not installed, skipping the server"
+    exit 0
+fi
+if [ ! -d /run/systemd/system ]; then
+    echo "==> no systemd, start the server by hand: opencode service start"
+    exit 0
+fi
+
+# service.json also holds the server password, so it stays out of chezmoi and
+# only the port goes through the CLI.
+opencode service set port "$port" >/dev/null
+
+# `opencode service start` spawns a detached process that nothing restarts
+# after a reboot, so a user unit runs the same command instead (linger is on).
+mkdir -p "$HOME/.config/systemd/user"
+cat >"$HOME/.config/systemd/user/opencode.service" <<'UNIT'
+[Unit]
+Description=OpenCode background server
+
+[Service]
+ExecStart=/usr/local/bin/opencode serve --service
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target
+UNIT
+opencode service stop >/dev/null 2>&1 || true
+systemctl --user daemon-reload
+systemctl --user enable opencode.service
+systemctl --user restart opencode.service
+
+# Same as Rex: `tailscale serve` refuses to run while the node is logged out,
+# so a oneshot unit waits for the backend. Serve keeps its config across restarts.
+sudo tee /etc/systemd/system/opencode-tailscale-serve.service >/dev/null <<UNIT
+[Unit]
+Description=Tailscale Serve for {{ .chezmoi.username }}'s OpenCode server
+After=tailscaled.service
+Requires=tailscaled.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+TimeoutStartSec=infinity
+ExecStartPre=/usr/bin/tailscale wait
+ExecStart=/usr/bin/tailscale serve --bg --https=$https_port http://127.0.0.1:$port
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+sudo systemctl daemon-reload
+sudo systemctl enable opencode-tailscale-serve.service
+sudo systemctl start --no-block opencode-tailscale-serve.service
+
+dns=$(tailscale status --json | jq -r '.Self.DNSName | rtrimstr(".")')
+echo "==> Pair the OpenCode app: opencode pair --url https://$dns:$https_port"
+{{ end -}}
