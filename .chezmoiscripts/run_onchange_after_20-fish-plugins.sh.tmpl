@@ -11,11 +11,12 @@ if ! command -v fish >/dev/null; then
     exit 0
 fi
 
+# fisher reads plugins from stdin when it is not a terminal (setup scripts, ssh), so keep it closed.
 fish -c '
     if not functions -q fisher
         curl -fsSL https://raw.githubusercontent.com/jorgebucaran/fisher/main/functions/fisher.fish | source
     end
-    fisher update
+    fisher update </dev/null
 '
 {{- if ne .profile "mac" }}
 
