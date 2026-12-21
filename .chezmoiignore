@@ -30,7 +30,7 @@ bootstrap.sh
 .pi/agent/AGENTS.md
 {{ else }}
 # Linux boxes get pi, nvim, fish and a handful of CLI tools; the rest is the Mac's.
-# Coding agents other than pi (Claude Code, Codex, OpenCode, Antigravity) are Mac-only.
+# Coding agents other than pi (Claude Code, Codex, Antigravity) are Mac-only; OpenCode also runs on exe.
 .claude
 .claude-personal
 .codex
@@ -64,7 +64,6 @@ bootstrap.sh
 .config/llama.cpp
 .config/neovide
 .config/nvim
-.config/opencode
 .config/pgcli
 .config/television
 .config/topgrade.toml
@@ -92,4 +91,9 @@ Library
 {{ else }}
 # exe.dev only: the box's fish helpers.
 .config/fish/conf.d
+{{ end }}
+
+{{ if eq .profile "deck" }}
+# OpenCode runs on the Mac and on exe.dev boxes (through the LLM gateway).
+.config/opencode
 {{ end }}

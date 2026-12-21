@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Update this box: OS, dotfiles, mise tools, yazi plugins, Rex, pi.
+# Update this box: OS, dotfiles, mise tools, yazi plugins, Rex, pi (and OpenCode on exe).
 set -euo pipefail
 export PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:$PATH"
 export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
@@ -63,6 +63,10 @@ step "pi"
 # --all also updates installed pi extensions and packages.
 pi update --all
 {{- if eq .profile "exe" }}
+
+step "opencode"
+# exeuntu installs it to /usr/local/bin; a running background server keeps the old version until restarted.
+sudo exeuntu update opencode
 
 step "mo clean"
 mo clean

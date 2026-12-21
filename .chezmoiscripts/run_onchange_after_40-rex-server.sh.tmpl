@@ -1,15 +1,19 @@
 {{- if ne .profile "mac" -}}
 #!/usr/bin/env bash
-# Rex server for this box, reachable from the Mac over its built-in Tailscale
-# node (no tailscaled on the box). `rex server install` writes the systemd user
-# units but takes no server flags on Linux, so they go in a drop-in; re-runs
-# when they change. Restarting the server ends its sessions, which is why this
-# only runs on change.
+# Rex server for this box, reachable from the Mac over Tailscale. Re-runs when
+# this script changes. Restarting the server ends its sessions, which is why
+# this only runs on change. `rex server install` writes the systemd user units
+# but takes no server flags on Linux, so they go in a drop-in.
 #
-# The node enrolls as tag:rex-server, and the tailnet policy lets only
-# autogroup:member (untagged personal devices) reach it, so boxes cannot reach
-# each other's Rex. A tagged node has no owner, so Rex's default owner-only
-# check would reject everyone; --tailscale-allow-tailnet-members defers to the ACL.
+# exe: the host runs tailscaled (installed and signed in by
+# run_onchange_before_10-exe-system), and Tailscale Serve forwards
+# https://<host>.<tailnet>.ts.net to a tailnet-serve socket of the personal
+# server. The node is untagged, so it belongs to whoever signed it in, and Rex's
+# default check (callers must be the node's owner) lets only that person in.
+#
+# deck: Rex's built-in Tailscale node (no tailscaled on the box), tagged
+# tag:rex-server. A tagged node has no owner, so Rex's default owner-only check
+# would reject everyone; --tailscale-allow-tailnet-members defers to the ACL.
 set -euo pipefail
 export PATH="$HOME/.local/bin:$PATH"
 export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
@@ -22,24 +26,70 @@ fi
 rex terminfo setup || true
 
 if [ ! -d /run/systemd/system ]; then
+{{- if eq .profile "exe" }}
+    echo "==> no systemd, start the server by hand: rex server start --extra-listen tailnet-serve://$XDG_RUNTIME_DIR/rex/serve.sock"
+{{- else }}
     echo "==> no systemd, start the server by hand: rex server start --tailscale"
+{{- end }}
     exit 0
 fi
 
 rex server install
-mkdir -p "$HOME/.config/systemd/user/rex.service.d"
-cat >"$HOME/.config/systemd/user/rex.service.d/tailscale.conf" <<EOF
+dropins="$HOME/.config/systemd/user/rex.service.d"
+mkdir -p "$dropins"
+{{- if eq .profile "exe" }}
+# Boxes set up before tailscaled moved to the host carry the built-in node's drop-in.
+rm -f "$dropins/tailscale.conf"
+cat >"$dropins/tailnet-serve.conf" <<'UNIT'
+[Service]
+ExecStart=
+ExecStart=%h/.local/bin/rex server run --log-format text --extra-listen tailnet-serve://%t/rex/serve.sock
+UNIT
+
+# Point Serve at the socket once tailscaled is signed in. `tailscale serve`
+# refuses to run while the node is logged out, so a oneshot unit waits for the
+# backend instead of this script; Serve keeps its config across restarts.
+sock="$XDG_RUNTIME_DIR/rex/serve.sock"
+sudo tee /etc/systemd/system/rex-tailscale-serve.service >/dev/null <<UNIT
+[Unit]
+Description=Tailscale Serve for {{ .chezmoi.username }}'s Rex server
+After=tailscaled.service
+Requires=tailscaled.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+TimeoutStartSec=infinity
+ExecStartPre=/usr/bin/tailscale wait
+ExecStart=/usr/bin/tailscale serve --bg --https=443 unix:$sock
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+sudo systemctl daemon-reload
+sudo systemctl enable rex-tailscale-serve.service
+sudo systemctl start --no-block rex-tailscale-serve.service
+{{- else }}
+cat >"$dropins/tailscale.conf" <<UNIT
 [Service]
 ExecStart=
 ExecStart=%h/.local/bin/rex server run --log-format text --tailscale --tailscale-hostname $host \\
     --tailscale-advertise-tag tag:rex-server --tailscale-allow-tailnet-members
-EOF
+UNIT
+{{- end }}
 systemctl --user daemon-reload
 # The installer only enables the socket, so remote Tailscale access stays dead
 # after a reboot until something local pokes the Unix socket. Enable the
 # service too so the server is up right away.
 systemctl --user enable rex.service
 systemctl --user restart rex.service
+{{- if eq .profile "exe" }}
+
+if [ "$(tailscale status --json | jq -r .BackendState)" != Running ]; then
+    echo "==> Sign the box in to Tailscale first: $(tailscale status --json | jq -r .AuthURL)"
+fi
+echo "==> Then on the Mac: rex hosts add $host https://$host.<tailnet>.ts.net"
+{{- else }}
 
 # First start only: the node waits for a browser sign-in. The server keeps the
 # login, so later restarts reconnect on their own.
@@ -47,4 +97,5 @@ sleep 3
 rex server status | grep -i tailscale || true
 echo "==> Not signed in yet? Open the link above, or run: rex server tailscale login"
 echo "==> Then on the Mac: rex hosts add $host https://$host.<tailnet>.ts.net"
+{{- end }}
 {{ end -}}

@@ -28,12 +28,33 @@
 // Last matching permission rule wins.
 {
   "$schema": "https://opencode.ai/config.json",
+{{- if eq .profile "mac" }}
   "model": "claude-agent/opus",
   "skills": ["~/Code/onomondo/.pi/skills"],
+{{- else }}
+  // exe.dev box: every model goes through the VM's LLM integration (exe.dev gateway), no API keys on
+  // the box. The catalog providers keep their models.dev metadata (limits, reasoning variants such as
+  // #high, prompt caching) and only swap the endpoint; the integration ignores the placeholder key.
+  // Same default as pi on exe (.chezmoidata/pi.yaml).
+  "model": "fireworks-ai/accounts/fireworks/models/deepseek-v4p1-flash-1214",
+  "providers": {
+{{-   range $id, $route := dict "anthropic" "anthropic" "openai" "openai" "fireworks-ai" "fireworks" }}
+    {{ $id | toJson }}: { "settings": { "baseURL": {{ printf "https://llm.int.exe.xyz/%s/v1" $route | toJson }}, "apiKey": "exe-gateway" } },
+{{-   end }}
+  },
+  // exeuntu's /etc/opencode/plugins/exe-dev.js registers the same gateway models again under
+  // exe-p-* provider IDs, without reasoning variants; the providers above replace it.
+  "plugins": ["-exe.dev"],
+{{- end }}
   // Explains the rtk-condensed shell output; rtk installs the plugin (.chezmoiscripts/run_onchange_after_rtk.sh).
   "instructions": ["~/.config/opencode/RTK.md"],
+{{- if eq .profile "mac" }}
   // Claude Code's WebSearch through the claude-agent provider (billed to the Claude plan).
   "websearch": { "provider": "claude-agent" },
+{{- else }}
+  // Kagi through the kagi CLI (plugins/kagi.ts); sign in once with `kagi auth`, as for pi.
+  "websearch": { "provider": "kagi" },
+{{- end }}
   // Keep prompt caches warm for 30 minutes after the last real request.
   "warming": true,
   // Hard denies: never prompt and survive "Allow always". Exact commands only, because policy globs

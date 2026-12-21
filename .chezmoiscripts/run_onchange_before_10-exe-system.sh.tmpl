@@ -10,6 +10,22 @@ export DEBIAN_FRONTEND=noninteractive
 sudo apt-get update -qq
 sudo apt-get install -y -qq jq xz-utils
 
+# Tailscale runs on the host (tailscaled), not inside Rex, so the whole box is on
+# the tailnet and Rex reaches it through Tailscale Serve (run_onchange_after_40-rex-server).
+# The installer adds Tailscale's apt repo, so the daily job below keeps it current.
+if ! command -v tailscale >/dev/null; then
+    curl -fsSL https://tailscale.com/install.sh | sh
+fi
+sudo systemctl enable --now tailscaled
+# First run only: the node is untagged, so it belongs to whoever opens the
+# sign-in link. `up` waits for that, so give up after a moment and print the
+# link; tailscaled keeps the pending login and finishes it on its own.
+# --operator lets this account run `tailscale` without sudo.
+if [ "$(tailscale status --json | jq -r .BackendState)" != Running ]; then
+    sudo tailscale up --hostname={{ .chezmoi.hostname | quote }} --operator={{ .chezmoi.username | quote }} --timeout=10s >/dev/null 2>&1 || true
+    echo "==> Sign this box in to Tailscale: $(tailscale status --json | jq -r .AuthURL)"
+fi
+
 # exe.dev masks apt-daily* timers and unattended-upgrades, so security updates
 # come from this job, with the noninteractive flags exe.dev's image build uses.
 sudo tee /etc/cron.daily/security-updates >/dev/null <<'EOF'
@@ -27,8 +43,9 @@ export DEBIAN_FRONTEND=noninteractive
 EOF
 sudo chmod 0755 /etc/cron.daily/security-updates
 
-# exeuntu bakes pi into the image, outside apt, and `exeuntu update` is the
-# supported way to move it on a long-lived box.
+# exeuntu bakes pi and OpenCode into the image, outside apt, and `exeuntu update`
+# is the supported way to move them on a long-lived box. OpenCode lives in
+# /usr/local/bin, so it updates as root.
 if command -v exeuntu >/dev/null; then
     sudo tee /etc/cron.weekly/update-agents >/dev/null <<'EOF'
 #!/bin/sh
@@ -37,6 +54,7 @@ flock -n 9 || exit 0
 {
 	echo "=== $(date -Is) agent update ==="
 	sudo -u {{ .chezmoi.username }} exeuntu update pi --home {{ .chezmoi.homeDir }}
+	exeuntu update opencode
 } >> /var/log/agent-updates.log 2>&1
 EOF
     sudo chmod 0755 /etc/cron.weekly/update-agents

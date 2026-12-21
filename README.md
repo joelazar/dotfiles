@@ -127,12 +127,12 @@ This repo currently tracks config for:
 - [Claude Code](https://docs.anthropic.com/en/docs/build-with-claude/claude-code) in [`dot_claude/`](dot_claude/), plus a personal account profile in [`dot_claude-personal/`](dot_claude-personal/)
 - [Pi](https://github.com/earendil-works/pi-mono) in [`dot_pi/`](dot_pi/)
 - [Codex](https://openai.com/codex/) settings in [`dot_codex/`](dot_codex/), merged into the live `config.toml` because the Codex app writes most of it (Mac only)
-- [OpenCode](https://opencode.ai/) config in [`dot_config/opencode/`](dot_config/opencode/) (Mac only)
+- [OpenCode](https://opencode.ai/) config in [`dot_config/opencode/`](dot_config/opencode/) (Mac, and exe.dev boxes through the LLM gateway)
 - [Antigravity CLI](https://github.com/google-antigravity/antigravity-cli) (`agy`) settings in [`dot_gemini/antigravity-cli/`](dot_gemini/antigravity-cli/), merged into the live file so workspaces trusted from inside `agy` are kept (Mac only)
 - [llama.cpp](https://github.com/ggml-org/llama.cpp) (`llama-server`) for local models in router mode (pi: `/llama`, `/model`), kept running by a launch agent; GGUFs live in `~/Models`, decision models in `~/Models/decision` (paths set in `presets.ini`), TTS models in `~/Models/voice`
 - [oMLX](https://github.com/jundot/omlx) (DMG app, not Homebrew: the formula only builds the Metal kernels Qwen4 needs with full Xcode) serving MLX models from `~/Models/mlx` on `http://127.0.0.1:8000` (pi provider `omlx` in `models.json`, admin UI at `/admin`). Qwen4-35B-A3B runs as `mlx-community/Qwen4-35B-A3B-oQ4e-mtp` with DFlash (`RadixArk/Qwen4-35B-A3B-Dflash2` drafter), the n-gram table on SSD and 8-bit KV; those per-model settings live in oMLX's own `~/.omlx`, untracked
 
-Claude Code, Codex, OpenCode and Antigravity are configured on the Mac only; the Linux profiles get pi. Topgrade updates all of these agents (brew step) plus Pi's local packages.
+Claude Code, Codex and Antigravity are configured on the Mac only; the Linux profiles get pi, and exe.dev boxes also get OpenCode. Topgrade updates all of these agents (brew step) plus Pi's local packages.
 
 ### Pi agent 🥧
 
@@ -251,12 +251,14 @@ The same source applies to Linux. [`.chezmoi.toml.tmpl`](.chezmoi.toml.tmpl) com
 | Shell | bash stays the login shell and owns PATH ([`dot_bashrc.tmpl`](dot_bashrc.tmpl)); interactive shells `exec fish` |
 | Shared environment variables | [`.chezmoidata/env.yaml`](.chezmoidata/env.yaml), rendered into both bash and fish |
 | pi models and packages | [`.chezmoidata/pi.yaml`](.chezmoidata/pi.yaml): exe.dev gateway on `exe`, OpenRouter on `deck` |
-| Rex | `rex` in `~/.local/bin` (stable channel), run by `rex server install -- --tailscale`, Rex's built-in Tailscale node; no `tailscaled` on the box. The node is tagged `tag:rex-server`, so the ACL below keeps boxes out of each other's Rex |
-| exe system | apt (`jq`, `xz-utils`), daily security updates, weekly `exeuntu update pi` |
+| Tailscale (exe) | `tailscaled` on the host from Tailscale's apt repo, signed in as an untagged node owned by me |
+| Rex | `rex` in `~/.local/bin` (stable channel). exe: the personal server adds a `tailnet-serve` socket that Tailscale Serve publishes on `https://<host>.<tailnet>.ts.net`; only the node's owner gets in. Deck: Rex's built-in Tailscale node, tagged `tag:rex-server` (see the ACL below) |
+| OpenCode (exe) | exeuntu's `opencode`, with [`dot_config/opencode/`](dot_config/opencode/) routing the `anthropic`, `openai` and `fireworks-ai` providers through the exe.dev LLM integration (`llm.int.exe.xyz`); no API keys on the box |
+| exe system | apt (`jq`, `xz-utils`, `tailscale`), daily security updates, weekly `exeuntu update pi` and `exeuntu update opencode` |
 | Deck system | 8G swap, GE-Proton as the global Steam Play tool, ProtonVPN WireGuard profiles from `~/.config/protonvpn/*.conf` |
-| Updates | `update-host`: OS (SteamOS and flatpak, or apt), `chezmoi update`, `mise upgrade`, yazi plugins, Rex, `pi update --all`, and on exe `mo clean` / `mo optimize` |
+| Updates | `update-host`: OS (SteamOS and flatpak, or apt), `chezmoi update`, `mise upgrade`, yazi plugins, Rex, `pi update --all`, and on exe OpenCode, `mo clean` / `mo optimize` |
 
-Setup scripts in [`.chezmoiscripts/`](.chezmoiscripts/) render empty for the profiles they don't belong to, and chezmoi skips empty scripts. On Linux the numbered `after_` scripts run in order: mise tools, fish plugins, yazi plugins, bat cache, Rex, pi. The ssh-agent, browse, Claude Personal app and rtk hook scripts are Mac-only.
+Setup scripts in [`.chezmoiscripts/`](.chezmoiscripts/) render empty for the profiles they don't belong to, and chezmoi skips empty scripts. On Linux the numbered `after_` scripts run in order: mise tools, fish plugins, yazi plugins, bat cache, Rex, pi. The ssh-agent, browse and Claude Personal app scripts are Mac-only; the rtk hook script also runs on exe, for OpenCode.
 
 ### Bootstrap
 
@@ -270,13 +272,13 @@ It installs chezmoi into `~/.local/bin` and runs `chezmoi init --apply --promptD
 
 After the first apply:
 
-1. Sign Rex's tailnet node in: open the link the Rex script prints, or run `rex server tailscale login`.
+1. Sign the box in to Tailscale: exe, open the link the system script prints (or `tailscale status --json | jq -r .AuthURL`); deck, the Rex script's link or `rex server tailscale login`.
 2. On the Mac: `rex hosts add <host> https://<host>.<tailnet>.ts.net`.
 3. Deck only: `/login openrouter` in pi, and `kagi auth` for web search.
 
 ### Tailnet policy
 
-Rex admits any caller the tailnet lets through (`--tailscale-allow-tailnet-members`), because a tagged node has no owner to match. The policy decides who that is: personal devices reach everything, and the tagged Rex servers can only answer.
+This applies to the Deck's built-in Rex node; exe boxes are untagged host nodes, which Rex limits to their owner. Rex admits any caller the tailnet lets through (`--tailscale-allow-tailnet-members`), because a tagged node has no owner to match. The policy decides who that is: personal devices reach everything, and the tagged Rex servers can only answer.
 
 ```jsonc
 "tagOwners": { "tag:rex-server": ["autogroup:admin"] },
