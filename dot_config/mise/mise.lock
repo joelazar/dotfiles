@@ -195,6 +195,38 @@ checksum_source = "mise-versions"
 url = "https://github.com/jesseduffield/lazygit/releases/download/v0.68.0/lazygit_0.68.0_linux_x86_64.tar.gz"
 url_api = "https://api.github.com/repos/jesseduffield/lazygit/releases/assets/870635625"
 
+[[tools.mole]]
+version = "0.10.0-linux"
+backend = "github:tw93/Mole"
+specifiers = ["0.10.0-linux"]
+
+[tools.mole.options]
+asset_pattern = "mole-*-linux-aarch64.tar.gz"
+version_prefix = "V"
+version_regex = '^V\d+\.\d+\.\d+-linux$'
+
+[tools.mole."platforms.linux-arm64"]
+checksum = "sha256:b3f8f406e9c2f4b399aafb36532b2cc1a846b9aab4ed25ba2e9e6502c7a631f6"
+checksum_source = "mise-versions"
+url = "https://github.com/tw93/Mole/releases/download/V0.10.0-linux/mole-0.10.0-linux-aarch64.tar.gz"
+url_api = "https://api.github.com/repos/tw93/Mole/releases/assets/869928784"
+
+[[tools.mole]]
+version = "0.10.0-linux"
+backend = "github:tw93/Mole"
+specifiers = ["0.10.0-linux"]
+
+[tools.mole.options]
+asset_pattern = "mole-*-linux-x86_64.tar.gz"
+version_prefix = "V"
+version_regex = '^V\d+\.\d+\.\d+-linux$'
+
+[tools.mole."platforms.linux-x64"]
+checksum = "sha256:dada3fc20d706bd1cd6a45f644390bc1f6d704af7e6fe460722b9fee50f3f5d6"
+checksum_source = "mise-versions"
+url = "https://github.com/tw93/Mole/releases/download/V0.10.0-linux/mole-0.10.0-linux-x86_64.tar.gz"
+url_api = "https://api.github.com/repos/tw93/Mole/releases/assets/869928783"
+
 [[tools.node]]
 version = "26.15.0"
 backend = "core:node"

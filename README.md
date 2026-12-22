@@ -247,7 +247,7 @@ The same source applies to Linux. [`.chezmoi.toml.tmpl`](.chezmoi.toml.tmpl) com
 
 | What | Where |
 | --- | --- |
-| Tools (nvim, fish, yazi, lazygit, starship, delta, bat, rg, fd, fzf, btop, ouch, kagi) | mise, from [`dot_config/mise/config.toml.tmpl`](dot_config/mise/config.toml.tmpl), all under `$HOME` |
+| Tools (nvim, fish, yazi, lazygit, starship, delta, bat, rg, fd, fzf, btop, ouch, kagi, mole) | mise, from [`dot_config/mise/config.toml.tmpl`](dot_config/mise/config.toml.tmpl), all under `$HOME` |
 | Shell | bash stays the login shell and owns PATH ([`dot_bashrc.tmpl`](dot_bashrc.tmpl)); interactive shells `exec fish` |
 | Shared environment variables | [`.chezmoidata/env.yaml`](.chezmoidata/env.yaml), rendered into both bash and fish |
 | pi models and packages | [`.chezmoidata/pi.yaml`](.chezmoidata/pi.yaml): exe.dev gateway on `exe`, OpenRouter on `deck` |
