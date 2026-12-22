@@ -242,9 +242,9 @@ dedupe_list() {
 
 # Config format (INI-ish, sections optional; default section is [people]):
 #   [groups]
-#   Core Network Squad = onomondo/core-network-squad
+#   Example Team = example-org/example-team
 #   [people]
-#   peterbornerup = Peter S. Bornerup
+#   octocat = Mona Lisa Octocat
 add_person() {
     local handle=$1 name=$2 existing
     [[ -z "$handle" ]] && return 0
