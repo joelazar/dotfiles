@@ -5,7 +5,10 @@ import { execFile } from "node:child_process"
 import { existsSync } from "node:fs"
 import { homedir } from "node:os"
 
-const KAGI = process.env.KAGI_BIN ?? (existsSync("/opt/homebrew/bin/kagi") ? "/opt/homebrew/bin/kagi" : "kagi")
+const KAGI =
+  process.env.KAGI_BIN ??
+  ["/opt/homebrew/bin/kagi", `${homedir()}/.local/share/mise/shims/kagi`].find((path) => existsSync(path)) ??
+  "kagi"
 const SEARCH_LIMIT = 10
 const MAX_OUTPUT = 4 * 1024 * 1024
 const SUMMARY_TYPES = ["summary", "keypoints", "eli5"] as const
