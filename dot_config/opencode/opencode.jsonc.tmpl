@@ -52,7 +52,13 @@
 {{-   end }}
       },
     },
-    "openai": { "settings": { "baseURL": "https://api.openai.com/v1" } },
+    "openai": {
+      "settings": { "baseURL": "https://api.openai.com/v1" },
+      "models": {
+        // Keep voice chat on GPT-Live 1.2; omit the older 1.1 from the voice model list.
+        "gpt-live-1.1": { "disabled": true },
+      },
+    },
   },
   // exeuntu's /etc/opencode/plugins/exe-dev.js registers the same gateway models again under
   // exe-p-* provider IDs, without reasoning variants; the providers above replace it.
