@@ -30,7 +30,6 @@ drag-handle = never
 # --- Terminal behaviour ---
 cursor-style-blink = false
 mouse-hide-while-typing = true
-clipboard-paste-protection = false
 mouse-scroll-multiplier = precision:1,discrete:1
 # how long a closed tab/split can be restored with super+z
 undo-timeout = 20s
