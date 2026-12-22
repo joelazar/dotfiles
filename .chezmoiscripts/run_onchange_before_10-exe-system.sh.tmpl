@@ -17,13 +17,21 @@ if ! command -v tailscale >/dev/null; then
     curl -fsSL https://tailscale.com/install.sh | sh
 fi
 sudo systemctl enable --now tailscaled
-# First run only: the node is untagged, so it belongs to whoever opens the
-# sign-in link. `up` waits for that, so give up after a moment and print the
-# link; tailscaled keeps the pending login and finishes it on its own.
+# First run only: the node enrolls as tag:rex-server, which the tailnet policy
+# gives no outbound access, and a tagged node's key does not expire. `up` waits
+# for the sign-in, so give up after a moment and print the link; tailscaled keeps
+# the pending login and finishes it on its own.
 # --operator lets this account run `tailscale` without sudo.
+ts_tag=tag:rex-server
 if [ "$(tailscale status --json | jq -r .BackendState)" != Running ]; then
-    sudo tailscale up --hostname={{ .chezmoi.hostname | quote }} --operator={{ .chezmoi.username | quote }} --timeout=10s >/dev/null 2>&1 || true
+    sudo tailscale up --hostname={{ .chezmoi.hostname | quote }} --operator={{ .chezmoi.username | quote }} --advertise-tags="$ts_tag" --timeout=10s >/dev/null 2>&1 || true
     echo "==> Sign this box in to Tailscale: $(tailscale status --json | jq -r .AuthURL)"
+# Re-enrolling takes the box off the tailnet until someone signs in, so a node
+# that joined untagged or with an expiring key only gets a hint.
+elif ! tailscale status --json | jq -e --arg tag "$ts_tag" \
+    '((.Self.Tags // []) | index($tag) != null) and .Self.KeyExpiry == null' >/dev/null; then
+    echo "==> This box is not tagged $ts_tag, or its key expires. Re-enroll it (offline until you open the link):"
+    echo "    sudo tailscale up --hostname={{ .chezmoi.hostname }} --operator={{ .chezmoi.username }} --advertise-tags=$ts_tag --force-reauth"
 fi
 
 # exe.dev masks apt-daily* timers and unattended-upgrades, so security updates

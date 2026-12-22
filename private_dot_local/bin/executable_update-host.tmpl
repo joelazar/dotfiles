@@ -66,7 +66,11 @@ pi update --all
 
 step "opencode"
 # exeuntu installs it to /usr/local/bin; a running background server keeps the old version until restarted.
-sudo exeuntu update opencode
+if command -v exeuntu >/dev/null; then
+    sudo exeuntu update opencode || echo "opencode update failed, continuing"
+else
+    echo "exeuntu not found, skipping"
+fi
 
 step "mo clean"
 mo clean

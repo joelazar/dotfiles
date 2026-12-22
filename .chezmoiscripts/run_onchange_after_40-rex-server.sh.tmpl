@@ -8,12 +8,15 @@
 # exe: the host runs tailscaled (installed and signed in by
 # run_onchange_before_10-exe-system), and Tailscale Serve forwards
 # https://<host>.<tailnet>.ts.net to a tailnet-serve socket of the personal
-# server. The node is untagged, so it belongs to whoever signed it in, and Rex's
-# default check (callers must be the node's owner) lets only that person in.
+# server.
 #
-# deck: Rex's built-in Tailscale node (no tailscaled on the box), tagged
-# tag:rex-server. A tagged node has no owner, so Rex's default owner-only check
-# would reject everyone; --tailscale-allow-tailnet-members defers to the ACL.
+# deck: Rex's built-in Tailscale node (no tailscaled on the box).
+#
+# Both are tagged tag:rex-server, and the tailnet policy lets only
+# autogroup:member (untagged personal devices) reach them, so boxes cannot reach
+# each other's Rex. A tagged node has no owner, so Rex's default owner-only check
+# would reject everyone; --tailnet-allow-identified (host tailscaled) and
+# --tailscale-allow-tailnet-members (built-in node) defer to the ACL.
 set -euo pipefail
 export PATH="$HOME/.local/bin:$PATH"
 export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
@@ -27,7 +30,7 @@ rex terminfo setup || true
 
 if [ ! -d /run/systemd/system ]; then
 {{- if eq .profile "exe" }}
-    echo "==> no systemd, start the server by hand: rex server start --extra-listen tailnet-serve://$XDG_RUNTIME_DIR/rex/serve.sock"
+    echo "==> no systemd, start the server by hand: rex server start --tailnet-allow-identified --extra-listen tailnet-serve://$XDG_RUNTIME_DIR/rex/serve.sock"
 {{- else }}
     echo "==> no systemd, start the server by hand: rex server start --tailscale"
 {{- end }}
@@ -43,7 +46,7 @@ rm -f "$dropins/tailscale.conf"
 cat >"$dropins/tailnet-serve.conf" <<'UNIT'
 [Service]
 ExecStart=
-ExecStart=%h/.local/bin/rex server run --log-format text --extra-listen tailnet-serve://%t/rex/serve.sock
+ExecStart=%h/.local/bin/rex server run --log-format text --tailnet-allow-identified --extra-listen tailnet-serve://%t/rex/serve.sock
 UNIT
 
 # Point Serve at the socket once tailscaled is signed in. `tailscale serve`
@@ -85,10 +88,14 @@ systemctl --user enable rex.service
 systemctl --user restart rex.service
 {{- if eq .profile "exe" }}
 
-if [ "$(tailscale status --json | jq -r .BackendState)" != Running ]; then
+# Ask Tailscale for the name: it adds a -1 suffix when another device holds $host.
+if [ "$(tailscale status --json | jq -r .BackendState)" = Running ]; then
+    dns=$(tailscale status --json | jq -r '.Self.DNSName | rtrimstr(".")')
+    echo "==> On the Mac: rex hosts add $host https://$dns"
+else
     echo "==> Sign the box in to Tailscale first: $(tailscale status --json | jq -r .AuthURL)"
+    echo "==> Then on the Mac: rex hosts add $host https://<name>.<tailnet>.ts.net (name from: tailscale status)"
 fi
-echo "==> Then on the Mac: rex hosts add $host https://$host.<tailnet>.ts.net"
 {{- else }}
 
 # First start only: the node waits for a browser sign-in. The server keeps the

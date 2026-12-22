@@ -28,12 +28,15 @@ opencode service set port "$port" >/dev/null
 
 # `opencode service start` spawns a detached process that nothing restarts
 # after a reboot, so a user unit runs the same command instead (linger is on).
+# User units don't read .bashrc, so PATH is set here for the mise tools that
+# plugins (rtk, kagi) and agent shells use.
 mkdir -p "$HOME/.config/systemd/user"
 cat >"$HOME/.config/systemd/user/opencode.service" <<'UNIT'
 [Unit]
 Description=OpenCode background server
 
 [Service]
+Environment=PATH=%h/.local/bin:%h/.local/share/mise/shims:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 ExecStart=/usr/local/bin/opencode serve --service
 Restart=on-failure
 RestartSec=5
@@ -68,6 +71,10 @@ sudo systemctl daemon-reload
 sudo systemctl enable opencode-tailscale-serve.service
 sudo systemctl start --no-block opencode-tailscale-serve.service
 
-dns=$(tailscale status --json | jq -r '.Self.DNSName | rtrimstr(".")')
-echo "==> Pair the OpenCode app: opencode pair --url https://$dns:$https_port"
+if [ "$(tailscale status --json | jq -r .BackendState)" = Running ]; then
+    dns=$(tailscale status --json | jq -r '.Self.DNSName | rtrimstr(".")')
+    echo "==> Pair the OpenCode app: opencode pair --url https://$dns:$https_port"
+else
+    echo "==> After signing in to Tailscale, pair the OpenCode app: opencode pair --url https://<name>.<tailnet>.ts.net:$https_port"
+fi
 {{ end -}}

@@ -251,8 +251,8 @@ The same source applies to Linux. [`.chezmoi.toml.tmpl`](.chezmoi.toml.tmpl) com
 | Shell | bash stays the login shell and owns PATH ([`dot_bashrc.tmpl`](dot_bashrc.tmpl)); interactive shells `exec fish` |
 | Shared environment variables | [`.chezmoidata/env.yaml`](.chezmoidata/env.yaml), rendered into both bash and fish |
 | pi models and packages | [`.chezmoidata/pi.yaml`](.chezmoidata/pi.yaml): exe.dev gateway on `exe`, OpenRouter on `deck` |
-| Tailscale (exe) | `tailscaled` on the host from Tailscale's apt repo, signed in as an untagged node owned by me |
-| Rex | `rex` in `~/.local/bin` (stable channel). exe: the personal server adds a `tailnet-serve` socket that Tailscale Serve publishes on `https://<host>.<tailnet>.ts.net`; only the node's owner gets in. Deck: Rex's built-in Tailscale node, tagged `tag:rex-server` (see the ACL below) |
+| Tailscale (exe) | `tailscaled` on the host from Tailscale's apt repo, tagged `tag:rex-server`: no key expiry and no outbound tailnet access (see the ACL below) |
+| Rex | `rex` in `~/.local/bin` (stable channel). exe: the personal server adds a `tailnet-serve` socket that Tailscale Serve publishes on `https://<host>.<tailnet>.ts.net`. Deck: Rex's built-in Tailscale node. Both are tagged `tag:rex-server`, so the ACL below keeps boxes out of each other's Rex |
 | OpenCode (exe) | exeuntu's `opencode`, with [`dot_config/opencode/`](dot_config/opencode/) routing the `anthropic`, `openai` and `fireworks-ai` providers through the exe.dev LLM integration (`llm.int.exe.xyz`); no API keys on the box. The background server runs as a systemd user unit on `127.0.0.1:4096`, and Tailscale Serve publishes it tailnet-only on `https://<host>.<tailnet>.ts.net:8443` for the mobile app (`opencode pair --url ...`) |
 | exe system | apt (`jq`, `xz-utils`, `tailscale`), daily security updates, weekly `exeuntu update pi` and `exeuntu update opencode` |
 | Deck system | 8G swap, GE-Proton as the global Steam Play tool, ProtonVPN WireGuard profiles from `~/.config/protonvpn/*.conf` |
@@ -274,11 +274,13 @@ After the first apply:
 
 1. Sign the box in to Tailscale: exe, open the link the system script prints (or `tailscale status --json | jq -r .AuthURL`); deck, the Rex script's link or `rex server tailscale login`.
 2. On the Mac: `rex hosts add <host> https://<host>.<tailnet>.ts.net`.
-3. Deck only: `/login openrouter` in pi, and `kagi auth` for web search.
+3. `kagi auth` for web search (pi on the Deck, OpenCode on exe).
+4. exe only: `opencode pair --url https://<host>.<tailnet>.ts.net:8443` to connect the mobile app.
+5. Deck only: `/login openrouter` in pi.
 
 ### Tailnet policy
 
-This applies to the Deck's built-in Rex node; exe boxes are untagged host nodes, which Rex limits to their owner. Rex admits any caller the tailnet lets through (`--tailscale-allow-tailnet-members`), because a tagged node has no owner to match. The policy decides who that is: personal devices reach everything, and the tagged Rex servers can only answer.
+This applies to exe boxes (host `tailscaled`) and the Deck (Rex's built-in node). Rex admits any caller the tailnet lets through (`--tailnet-allow-identified` on exe, `--tailscale-allow-tailnet-members` on the Deck), because a tagged node has no owner to match. The policy decides who that is: personal devices reach everything, and the tagged Rex servers can only answer.
 
 ```jsonc
 "tagOwners": { "tag:rex-server": ["autogroup:admin"] },
@@ -287,7 +289,15 @@ This applies to the Deck's built-in Rex node; exe boxes are untagged host nodes,
 ],
 ```
 
-The tag is applied when the node first signs in. A node enrolled before this needs it set by hand: Machines → the node → Edit ACL tags.
+The tag is applied when the node first signs in, which also turns off key expiry. A node that joined untagged has to sign in again; it is offline until you open the link:
+
+```sh
+sudo tailscale up --hostname="$(hostname)" --operator="$USER" --advertise-tags=tag:rex-server --force-reauth
+```
+
+Setting the tag in the admin console (Machines → the node → Edit ACL tags) works too, but leaves the expiry as it was: also pick Disable key expiry there.
+
+An exe box that used Rex's built-in node before has a second, stale device holding its name, so the new one is called `<host>-1`. Remove the old device in the admin console and rename the new one, then update the URL with `rex hosts`.
 
 ### Moving the Deck off dotfiles-steamdeck
 
