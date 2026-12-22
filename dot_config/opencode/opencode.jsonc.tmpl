@@ -38,9 +38,21 @@
   // Same default as pi on exe (.chezmoidata/pi.yaml).
   "model": "fireworks-ai/accounts/fireworks/models/deepseek-v4p1-flash-1214",
   "providers": {
-{{-   range $id, $route := dict "anthropic" "anthropic" "openai" "openai" "fireworks-ai" "fireworks" }}
+{{-   range $id, $route := dict "anthropic" "anthropic" "fireworks-ai" "fireworks" }}
     {{ $id | toJson }}: { "settings": { "baseURL": {{ printf "https://llm.int.exe.xyz/%s/v1" $route | toJson }}, "apiKey": "exe-gateway" } },
 {{-   end }}
+    // Keep gateway chat under its own provider ID. Plain `openai` goes direct so the saved
+    // OpenAI account can be used for realtime voice (the gateway lacks /realtime/client_secrets).
+    "exe-openai": {
+      "canonical": "openai",
+      "settings": { "baseURL": "https://llm.int.exe.xyz/openai/v1", "apiKey": "exe-gateway" },
+      "models": {
+{{-   range $model := list "gpt-4.1" "gpt-4.1-mini" "gpt-4o" "gpt-4o-mini" "gpt-5.1" "gpt-5.2" "gpt-5.2-pro" "gpt-5.3-codex" "gpt-5.4" "gpt-5.4-mini" "gpt-5.4-nano" "gpt-5.4-pro" "gpt-5.5" "gpt-5.5-pro" "gpt-5.6-luna" "gpt-5.6-sol" "gpt-5.6-terra" "gpt-6-astra" "gpt-6-luna" "gpt-6-sol" "gpt-6.1-sol" "gpt-6.1-terra" "gpt-6.2-astra" "gpt-6.2-sol" "gpt-6.3-astra" }}
+        {{ $model | toJson }}: {},
+{{-   end }}
+      },
+    },
+    "openai": { "settings": { "baseURL": "https://api.openai.com/v1" } },
   },
   // exeuntu's /etc/opencode/plugins/exe-dev.js registers the same gateway models again under
   // exe-p-* provider IDs, without reasoning variants; the providers above replace it.
