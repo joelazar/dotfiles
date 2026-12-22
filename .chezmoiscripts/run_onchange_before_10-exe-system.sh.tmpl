@@ -51,6 +51,17 @@ export DEBIAN_FRONTEND=noninteractive
 EOF
 sudo chmod 0755 /etc/cron.daily/security-updates
 
+# Kernel and libc updates only take effect after a reboot. The zz- prefix makes
+# run-parts start this after security-updates.
+sudo tee /etc/cron.daily/zz-reboot-if-required >/dev/null <<'EOF'
+#!/bin/sh
+# Runs after security-updates (run-parts order). Reboot if an update requires it.
+[ -f /var/run/reboot-required ] || exit 0
+echo "$(date -Is) reboot required by: $(tr '\n' ' ' < /var/run/reboot-required.pkgs 2>/dev/null)" >> /var/log/apt-security-updates.log
+/sbin/shutdown -r +2 "security updates require a reboot" >/dev/null 2>&1
+EOF
+sudo chmod 0755 /etc/cron.daily/zz-reboot-if-required
+
 # exeuntu bakes pi and OpenCode into the image, outside apt, and `exeuntu update`
 # is the supported way to move them on a long-lived box. OpenCode lives in
 # /usr/local/bin, so it updates as root.
