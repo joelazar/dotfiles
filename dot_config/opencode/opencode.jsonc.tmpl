@@ -55,8 +55,8 @@
     "openai": {
       "settings": { "baseURL": "https://api.openai.com/v1" },
       "models": {
-        // Keep voice chat on GPT-Live 1.2; omit the older 1.1 from the voice model list.
-        "gpt-live-1.1": { "disabled": true },
+        // Keep cached mobile clients that still request gpt-live-1.1 on GPT-Live 1.2.
+        "gpt-live-1.1": { "modelID": "gpt-live-1.2", "name": "GPT-Live 1.2" },
       },
     },
   },
