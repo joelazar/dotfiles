@@ -5,6 +5,15 @@ export PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:$PATH"
 export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
 
 step() { printf '\n\033[1;36m== %s ==\033[0m\n' "$*"; }
+
+# A server restart ends every Rex session, and kills this script when it runs in
+# one (as update-host usually does). Detect that so the restart can be deferred.
+in_rex() {
+    if [ -n "${REX_BLOCK:-}" ]; then
+        return 0
+    fi
+    grep -qs '/rex\.service/' /proc/self/cgroup 2>/dev/null
+}
 {{- if eq .profile "deck" }}
 
 step "SteamOS"
@@ -52,11 +61,18 @@ step "yazi plugins"
 ya pkg upgrade
 
 step "rex"
-# Upgrading restarts the server, which ends every session in it.
+# Replacing the binary does not restart the running server; the new version
+# takes effect the next time rex.service starts. Restarting from inside a Rex
+# session would end that session and kill this script before it finishes.
 before=$(rex version 2>/dev/null || true)
 curl -fsSL https://pkgs.superlogical.com/rex/install.sh | sh -s -- --user --channel stable
 if [ "$(rex version 2>/dev/null || true)" != "$before" ]; then
-    systemctl --user restart rex.service
+    if in_rex; then
+        echo "Rex updated; not restarting rex.service inside a Rex session."
+        echo "Run 'systemctl --user restart rex.service' outside Rex to use the new version."
+    else
+        systemctl --user restart rex.service
+    fi
 fi
 
 step "pi"

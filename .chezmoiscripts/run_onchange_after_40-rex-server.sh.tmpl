@@ -22,6 +22,15 @@ export PATH="$HOME/.local/bin:$PATH"
 export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
 host={{ .chezmoi.hostname | quote }}
 
+# A server restart ends every Rex session and kills the rest of this script when
+# it runs from `chezmoi update` inside one (as update-host does). Defer it then.
+in_rex() {
+    if [ -n "${REX_BLOCK:-}" ]; then
+        return 0
+    fi
+    grep -qs '/rex\.service/' /proc/self/cgroup 2>/dev/null
+}
+
 # Not `command -v rex`: Ubuntu's unrelated (R)?ex package also installs a `rex`.
 if [ ! -x "$HOME/.local/bin/rex" ]; then
     curl -fsSL https://pkgs.superlogical.com/rex/install.sh | sh -s -- --user --channel stable
@@ -87,7 +96,12 @@ systemctl --user daemon-reload
 # after a reboot until something local pokes the Unix socket. Enable the
 # service too so the server is up right away.
 systemctl --user enable rex.service
-systemctl --user restart rex.service
+if in_rex; then
+    echo "==> Inside a Rex session, not restarting rex.service."
+    echo "==> Run 'systemctl --user restart rex.service' outside Rex to apply these units."
+else
+    systemctl --user restart rex.service
+fi
 {{- if eq .profile "exe" }}
 
 # Ask Tailscale for the name: it adds a -1 suffix when another device holds $host.
