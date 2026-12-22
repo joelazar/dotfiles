@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+host=toolshed.exe.xyz
+
+usage() {
+  cat >&2 <<'USAGE'
+Usage: publish <file|dir> [destination]
+
+  publish notes.md                        -> /notes.md
+  publish notes.md trips/                 -> /trips/notes.md
+  publish ./dist my-app                   -> /my-app/
+
+Publishing a directory mirrors it: files missing locally are deleted remotely.
+Dotfiles and node_modules are skipped.
+USAGE
+  exit 1
+}
+die() { echo "publish: $1" >&2; exit 1; }
+
+[[ $# -eq 1 || $# -eq 2 ]] || usage
+src=$1
+[[ -e $src ]] || die "no such file or directory: $src"
+
+name=$(basename "$(realpath "$src")")
+dest=${2:-$name}
+[[ -f $src && $dest == */ ]] && dest+=$name
+dest=${dest%/}
+dest=${dest// /-}
+
+# Keeps the path safe for the remote shell, and stops --delete from reaching the
+# sites root or anything above it.
+[[ $dest =~ ^[A-Za-z0-9_-][A-Za-z0-9._-]*(/[A-Za-z0-9_-][A-Za-z0-9._-]*)*$ ]] ||
+  die "bad destination '$dest': use letters, digits, '.', '_', '-' and '/', with no leading dots"
+
+target=/srv/sites/$dest
+if [[ -d $src ]]; then
+  ssh "$host" "mkdir -p '$target'"
+  rsync -rlt --delete --exclude='.*' --exclude=node_modules "$src/" "$host:$target/"
+  url=https://$host/$dest/
+else
+  ssh "$host" "mkdir -p '$(dirname "$target")'"
+  rsync -rlt "$src" "$host:$target"
+  url=https://$host/$dest
+  [[ $url == */index.html ]] && url=${url%index.html}
+fi
+# macOS rsync has no usable --chmod, and Caddy runs as its own user.
+ssh "$host" "chmod -R a+rX '$target'"
+echo "$url"
