@@ -60,8 +60,18 @@ if [ "$(rex version 2>/dev/null || true)" != "$before" ]; then
 fi
 
 step "pi"
+{{- if eq .profile "exe" }}
+# exeuntu owns the pi binary on exe hosts, so pi cannot self-update.
+if command -v exeuntu >/dev/null; then
+    exeuntu update pi --home "$HOME"
+else
+    echo "exeuntu not found, skipping pi agent update"
+fi
+pi update --extensions
+{{- else }}
 # --all also updates installed pi extensions and packages.
 pi update --all
+{{- end }}
 {{- if eq .profile "exe" }}
 
 step "opencode"

@@ -256,7 +256,7 @@ The same source applies to Linux. [`.chezmoi.toml.tmpl`](.chezmoi.toml.tmpl) com
 | OpenCode (exe) | exeuntu's `opencode`, with [`dot_config/opencode/`](dot_config/opencode/) routing the `anthropic`, `openai` and `fireworks-ai` providers through the exe.dev LLM integration (`llm.int.exe.xyz`); no API keys on the box. On the `opencode` VM only, the background server runs as a systemd user unit on `127.0.0.1:4096`, and Tailscale Serve publishes it tailnet-only on `https://<host>.<tailnet>.ts.net:8443` for the mobile app (`opencode pair --url ...`) |
 | exe system | apt (`jq`, `xz-utils`, `tailscale`), daily security updates, weekly `exeuntu update pi` and `exeuntu update opencode` |
 | Deck system | 8G swap, GE-Proton as the global Steam Play tool, ProtonVPN WireGuard profiles from `~/.config/protonvpn/*.conf` |
-| Updates | `update-host`: OS (SteamOS and flatpak, or apt), `chezmoi update`, `mise upgrade`, yazi plugins, Rex, `pi update --all`, and on exe OpenCode, `mo clean` / `mo optimize` |
+| Updates | `update-host`: OS (SteamOS and flatpak, or apt), `chezmoi update`, `mise upgrade`, yazi plugins, Rex, pi (`pi update --all`, or on exe `exeuntu update pi` plus `pi update --extensions`), and on exe OpenCode, `mo clean` / `mo optimize` |
 
 Setup scripts in [`.chezmoiscripts/`](.chezmoiscripts/) render empty for the profiles and hosts they don't belong to, and chezmoi skips empty scripts. On Linux the numbered `after_` scripts run in order: mise tools, fish plugins, yazi plugins, bat cache, Rex, OpenCode server (on the `opencode` VM only), pi. The ssh-agent, browse and Claude Personal app scripts are Mac-only; the rtk hook script also runs on exe, for OpenCode.
 
