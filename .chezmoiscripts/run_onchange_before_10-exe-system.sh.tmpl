@@ -62,7 +62,18 @@ flock -n 9 || exit 0
 {
 	echo "=== $(date -Is) agent update ==="
 	sudo -u {{ .chezmoi.username }} exeuntu update pi --home {{ .chezmoi.homeDir }}
+{{- if eq .chezmoi.hostname "opencode" }}
+	# Restart the background server on a new version; otherwise the next TUI
+	# replaces it with one systemd does not manage.
+	before=$(/usr/local/bin/opencode --version 2>/dev/null)
 	exeuntu update opencode
+	if [ "$(/usr/local/bin/opencode --version 2>/dev/null)" != "$before" ]; then
+		sudo -u {{ .chezmoi.username }} env XDG_RUNTIME_DIR="/run/user/$(id -u {{ .chezmoi.username }})" \
+			systemctl --user try-restart opencode.service
+	fi
+{{- else }}
+	exeuntu update opencode
+{{- end }}
 } >> /var/log/agent-updates.log 2>&1
 EOF
     sudo chmod 0755 /etc/cron.weekly/update-agents

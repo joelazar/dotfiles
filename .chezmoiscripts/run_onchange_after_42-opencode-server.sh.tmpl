@@ -52,16 +52,19 @@ systemctl --user restart opencode.service
 
 # Same as Rex: `tailscale serve` refuses to run while the node is logged out,
 # so a oneshot unit waits for the backend. Serve keeps its config across restarts.
+# It starts after the Rex unit: concurrent `tailscale serve` calls fail with an etag mismatch.
 sudo tee /etc/systemd/system/opencode-tailscale-serve.service >/dev/null <<UNIT
 [Unit]
 Description=Tailscale Serve for {{ .chezmoi.username }}'s OpenCode server
-After=tailscaled.service
+After=tailscaled.service rex-tailscale-serve.service
 Requires=tailscaled.service
 
 [Service]
 Type=oneshot
 RemainAfterExit=yes
 TimeoutStartSec=infinity
+Restart=on-failure
+RestartSec=5
 ExecStartPre=/usr/bin/tailscale wait
 ExecStart=/usr/bin/tailscale serve --bg --https=$https_port http://127.0.0.1:$port
 

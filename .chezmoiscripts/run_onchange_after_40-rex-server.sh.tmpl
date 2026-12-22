@@ -63,6 +63,8 @@ Requires=tailscaled.service
 Type=oneshot
 RemainAfterExit=yes
 TimeoutStartSec=infinity
+Restart=on-failure
+RestartSec=5
 ExecStartPre=/usr/bin/tailscale wait
 ExecStart=/usr/bin/tailscale serve --bg --https=443 unix:$sock
 

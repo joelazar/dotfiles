@@ -65,9 +65,18 @@ pi update --all
 {{- if eq .profile "exe" }}
 
 step "opencode"
-# exeuntu installs it to /usr/local/bin; a running background server keeps the old version until restarted.
+# exeuntu installs it to /usr/local/bin.
 if command -v exeuntu >/dev/null; then
+{{- if eq .chezmoi.hostname "opencode" }}
+    before=$(opencode --version 2>/dev/null || true)
+{{- end }}
     sudo exeuntu update opencode || echo "opencode update failed, continuing"
+{{- if eq .chezmoi.hostname "opencode" }}
+    # Otherwise the next TUI replaces the outdated server with one systemd does not manage.
+    if [ "$(opencode --version 2>/dev/null || true)" != "$before" ]; then
+        systemctl --user try-restart opencode.service || echo "opencode server restart failed, continuing"
+    fi
+{{- end }}
 else
     echo "exeuntu not found, skipping"
 fi
