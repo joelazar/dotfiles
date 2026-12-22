@@ -1,6 +1,7 @@
-{{- if eq .profile "exe" -}}
+{{- if and (eq .profile "exe") (eq .chezmoi.hostname "opencode") -}}
 #!/usr/bin/env bash
 # OpenCode background server for the mobile app, reachable only over Tailscale.
+# Runs only on the opencode VM, not on every exe.dev box.
 # Re-runs when this script changes.
 #
 # The server listens on 127.0.0.1:4096 only (fixed so Serve has a stable
