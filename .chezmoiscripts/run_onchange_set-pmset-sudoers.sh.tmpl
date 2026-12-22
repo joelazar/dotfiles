@@ -1,17 +1,18 @@
 {{- if eq .profile "mac" -}}
 #!/usr/bin/env bash
-# Install a sudoers rule allowing passwordless `pmset -a disablesleep`.
+# Install a sudoers rule allowing passwordless `pmset -a disablesleep 0|1`.
 #
 # This lets the `toggle-lid-sleep` Raycast script command flip the clamshell
 # (lid-closed) sleep flag without an interactive password prompt. The rule is
-# scoped to exactly that command so it grants no broader privilege.
+# limited to those two commands: a trailing `*` would also match extra pmset
+# settings after the value.
 #
 # Re-runs whenever this script (and thus the rule below) changes.
 
 set -euo pipefail
 
 SUDOERS_FILE="/etc/sudoers.d/pmset-disablesleep"
-RULE="{{ .chezmoi.username }} ALL=(root) NOPASSWD: /usr/bin/pmset -a disablesleep *"
+RULE="{{ .chezmoi.username }} ALL=(root) NOPASSWD: /usr/bin/pmset -a disablesleep 0, /usr/bin/pmset -a disablesleep 1"
 
 # Validate the rule in a temp file before touching the real sudoers directory;
 # an invalid sudoers file can lock you out of sudo entirely.
