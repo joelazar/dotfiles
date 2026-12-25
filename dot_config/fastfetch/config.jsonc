@@ -1,10 +1,35 @@
 {
   "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
-  // No official Catppuccin port; lean on the Mocha palette (mauve keys, blue title).
+  "logo": { "type": "small" },
   "display": {
-    "color": {
-      "keys": "magenta",
-      "title": "blue"
-    }
-  }
+    "separator": "  ",
+    // Icon (needs a Nerd Font) + label, values aligned in a column
+    "key": { "type": "both", "width": 18 },
+    // Catppuccin Mocha: mauve keys, blue title
+    "color": { "keys": "#cba6f7", "title": "#89b4fa" }
+  },
+  // Required: without a module list fastfetch prints nothing.
+  "modules": [
+    "title",
+    "separator",
+    "os",
+    "host",
+    "kernel",
+    "uptime",
+    "packages",
+    "shell",
+    "terminal",
+    { "type": "wm", "key": "WM" },
+    { "type": "display", "key": "Display" },
+    "break",
+    "cpu",
+    "gpu",
+    "memory",
+    "swap",
+    { "type": "disk", "key": "Disk" },
+    { "type": "battery", "key": "Battery" },
+    "powerprofile",
+    "break",
+    { "type": "colors", "symbol": "circle" }
+  ]
 }
