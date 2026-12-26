@@ -55,6 +55,9 @@ git -C "$HOME/.pi/agent/extensions/exe-dev" pull --ff-only
 {{- end }}
 
 step "mise"
+{{- if ne .profile "mac" }}
+mise self-update -y
+{{- end }}
 mise upgrade
 
 step "yazi plugins"

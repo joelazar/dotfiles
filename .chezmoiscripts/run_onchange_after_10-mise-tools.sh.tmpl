@@ -9,10 +9,10 @@ export PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:$PATH"
 # Bootstrap only; `mise self-update` moves it on from here. Hashes are from the
 # release's SHASUMS256.txt.
 install_mise() {
-    local version=v2026.12.10 arch sha tmp
+    local version=v2026.12.13 arch sha tmp
     case "$(uname -m)" in
-        x86_64) arch=x64 sha=9de5b9bcd0b7e06762581ec0294a6b3bca49da30833a63256287a6ef87572470 ;;
-        aarch64) arch=arm64 sha=c24055395affb92b0382529f5761fe3bb825094b03a5aaca37b91f47d2ba2de5 ;;
+        x86_64) arch=x64 sha=5f60bd854e7d8c8d48554dd4e15e10d62225755413b1e8fd3a08eebff482acdf ;;
+        aarch64) arch=arm64 sha=cd01b6306bb8e9fc9d5620b8ef9715b48462e1d7e064b65a1bf0f32e3368535f ;;
         *) echo "unsupported arch: $(uname -m)" >&2; exit 1 ;;
     esac
     tmp=$(mktemp)
