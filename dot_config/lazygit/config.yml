@@ -25,6 +25,7 @@ gui:
   showCommandLog: false
   showDivergenceFromBaseBranch: "arrowAndNumber"
   showNumstatInFilesView: true
+  separateStagedAndUnstagedFiles: false
   nerdFontsVersion: "3"
   showFileTree: true
   fileTreeSortOrder: "foldersFirst"
@@ -63,11 +64,6 @@ gui:
       "*": "#b4befe"
 update:
   days: 0
-keybinding:
-  universal:
-    # freed up <ctrl+d> for the CodeDiff custom command (matches gh-dash)
-    scrollDownMain-alt2: <ctrl+f>
-    scrollUpMain-alt2: <ctrl+b>
 customCommands:
   - key: "<ctrl+n>"
     description: "New branch with prefix"
@@ -113,7 +109,7 @@ customCommands:
     description: "View PR on GitHub (or branch if no PR)"
     loadingText: "Opening GitHub - Pull request ..."
   - key: "Y"
-    command: "gh pr view --json url --jq '.url' | pbcopy"
+    command: "gh pr view {{.SelectedLocalBranch.Name}} --json url --jq '.url' | pbcopy"
     context: "localBranches"
     description: "Copy PR URL to clipboard"
     loadingText: "Copying PR URL to clipboard ..."
@@ -230,7 +226,7 @@ customCommands:
     context: "files"
     description: "Undo last commit"
   - key: "f"
-    command: "git difftool -y {{.SelectedLocalCommit.Sha}} -- {{.SelectedCommitFile.Name}}"
+    command: "git difftool -y {{.SelectedLocalCommit.Hash}} -- {{.SelectedCommitFile.Name}}"
     context: "commitFiles"
     description: "Compare (difftool) with local copy"
   - key: "<ctrl+d>"
@@ -239,7 +235,7 @@ customCommands:
     description: "View working tree diff in CodeDiff"
     output: terminal
   - key: "<ctrl+d>"
-    command: "nvim -c ':CodeDiff {{.SelectedLocalCommit.Sha}}~ {{.SelectedLocalCommit.Sha}}'"
+    command: "nvim -c ':CodeDiff {{.SelectedLocalCommit.Hash}}~ {{.SelectedLocalCommit.Hash}}'"
     context: "commits"
     description: "View commit diff in CodeDiff"
     output: terminal
@@ -254,7 +250,7 @@ customCommands:
     description: "Review working tree in tuicr"
     output: terminal
   - key: "<ctrl+t>"
-    command: "tuicr -r {{.SelectedLocalCommit.Sha}}"
+    command: "tuicr -r {{.SelectedLocalCommit.Hash}}"
     context: "commits"
     description: "Review commit in tuicr"
     output: terminal
