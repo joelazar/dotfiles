@@ -7,7 +7,7 @@
   },
   "features": {
     "policies": true,
-    "permissionGate": {{ eq .profile "mac" }},
+    "permissionGate": {{ ne .profile "exe" }},
     "pathAccess": false
   },
   "policies": {

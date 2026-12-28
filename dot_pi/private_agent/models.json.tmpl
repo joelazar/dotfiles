@@ -7,8 +7,8 @@
           "allow_fallbacks": true,
           "require_parameters": true,
           "data_collection": "deny",
-{{- if eq .profile "mac" }}
           "zdr": true,
+{{- if eq .profile "mac" }}
           "only": [
             "deepinfra",
             "fireworks",

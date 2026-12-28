@@ -36,7 +36,8 @@ pi:
       - claude-code/claude-opus-5-6
       - claude-code/claude-fable-5-2
       - openai/gpt-6-luna
-      - openrouter/deepseek/deepseek-v4.1-flash
+      - openrouter/deepseek/deepseek-v4.1-flash-1214
+      - openrouter/moonshotai/kimi-k3.1-pro
       - omlx/Qwen4-35B-A3B-oQ4e-mtp
     defaultThinkingLevel: medium
     defaultProvider: claude-code
