@@ -6,7 +6,7 @@
           "provider": {
             "thing": "pi.providers.compatible:exe-dev-fireworks"
           },
-          "model": "accounts/fireworks/models/deepseek-v4p1-flash-1214@llm",
+          "model": "accounts/fireworks/models/deepseek-v4p1-flash-1214",
           "thinking": "high"
         }
       }

@@ -6,7 +6,7 @@
       "apiKey": "integration",
       "models": [
         {
-          "id": "gpt-6.3-astra@llm",
+          "id": "gpt-6.3-astra",
           "name": "GPT-6.3 Astra (llm)",
           "reasoning": true,
           "input": [
@@ -62,7 +62,7 @@
           }
         },
         {
-          "id": "gpt-6.2-sol@llm",
+          "id": "gpt-6.2-sol",
           "name": "GPT-6.2 Sol (llm)",
           "reasoning": true,
           "input": [
@@ -125,7 +125,7 @@
       "apiKey": "integration",
       "models": [
         {
-          "id": "accounts/fireworks/models/deepseek-v4p1-flash-1214@llm",
+          "id": "accounts/fireworks/models/deepseek-v4p1-flash-1214",
           "name": "DeepSeek V4.1 Flash 1214 (llm)",
           "reasoning": true,
           "input": [
@@ -176,7 +176,7 @@
       "apiKey": "integration",
       "models": [
         {
-          "id": "claude-haiku-5-5@llm",
+          "id": "claude-haiku-5-5",
           "name": "Claude Haiku 5.5 (llm)",
           "reasoning": true,
           "input": [
@@ -234,7 +234,7 @@
           }
         },
         {
-          "id": "claude-opus-5-6@llm",
+          "id": "claude-opus-5-6",
           "name": "Claude Opus 5.6 (llm)",
           "reasoning": true,
           "input": [
@@ -284,7 +284,7 @@
           }
         },
         {
-          "id": "claude-sonnet-5-6@llm",
+          "id": "claude-sonnet-5-6",
           "name": "Claude Sonnet 5.6 (llm)",
           "reasoning": true,
           "input": [
