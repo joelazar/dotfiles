@@ -97,3 +97,8 @@ Library
 # OpenCode runs on the Mac and on exe.dev boxes (through the LLM gateway).
 .config/opencode
 {{ end }}
+
+{{ if not (and (eq .profile "exe") (hasPrefix "devbox-" .chezmoi.hostname)) }}
+# Pi Roam runs on devbox instances only.
+.config/pi
+{{ end }}
