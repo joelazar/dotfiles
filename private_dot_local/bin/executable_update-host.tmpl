@@ -92,6 +92,17 @@ pi update --extensions
 pi update --all
 {{- end }}
 {{- if eq .profile "exe" }}
+{{- if hasPrefix "devbox-" .chezmoi.hostname }}
+
+step "pi-roam"
+# The installer moves ~/.local/share/pi/install/current to the new build;
+# restart the unit when it moves so the running server uses the new build.
+before=$(readlink "$HOME/.local/share/pi/install/current" 2>/dev/null || true)
+curl -fsSL https://pi.dev/roam/install.sh | sh -s -- --yes
+if [ "$(readlink "$HOME/.local/share/pi/install/current" 2>/dev/null || true)" != "$before" ]; then
+    systemctl --user try-restart pi-roam.service || echo "pi-roam restart failed, continuing"
+fi
+{{- end }}
 
 step "opencode"
 # exeuntu installs it to /usr/local/bin.

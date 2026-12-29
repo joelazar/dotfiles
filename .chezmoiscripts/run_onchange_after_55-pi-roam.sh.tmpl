@@ -1,0 +1,49 @@
+{{- if and (eq .profile "exe") (hasPrefix "devbox-" .chezmoi.hostname) -}}
+#!/usr/bin/env bash
+# Pi Roam on devbox instances, reachable through the exe.dev HTTPS proxy at
+# https://<host>.exe.xyz:8799 (ports 3000-9999 are forwarded; 8799 is the Pi's
+# default port). Re-runs when this script changes.
+set -euo pipefail
+export PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:$PATH"
+export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+
+host={{ .chezmoi.hostname | quote }}
+port=8799
+
+# The official installer bundles its own Node and pi-env; without a terminal or
+# --yes it installs or upgrades the server and skips Radius enrollment.
+curl -fsSL https://pi.dev/roam/install.sh | sh -s -- --yes
+
+if [ ! -d /run/systemd/system ]; then
+    echo "==> no systemd, start the server by hand: pi-roam --port $port --host 0.0.0.0 --public-host $host.exe.xyz:$port"
+    exit 0
+fi
+
+# `pi-roam` forks a detached supervisor and exits; the supervisor restarts the
+# server after a crash, but nothing starts it at boot. This user unit does
+# (linger is on); Type=oneshot with RemainAfterExit keeps it active while the
+# detached supervisor and server run in its cgroup.
+mkdir -p "$HOME/.config/systemd/user"
+cat >"$HOME/.config/systemd/user/pi-roam.service" <<UNIT
+[Unit]
+Description=Pi Roam server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+Environment=PATH=%h/.local/bin:%h/.local/share/mise/shims:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+ExecStart=%h/.local/bin/pi-roam --port $port --host 0.0.0.0 --public-host $host.exe.xyz:$port
+ExecStop=-%h/.local/bin/pi-roam stop
+TimeoutStopSec=30
+
+[Install]
+WantedBy=default.target
+UNIT
+
+systemctl --user daemon-reload
+systemctl --user enable pi-roam.service
+systemctl --user restart pi-roam.service
+pi-roam status
+{{ end -}}
