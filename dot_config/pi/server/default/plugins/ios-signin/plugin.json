@@ -1,0 +1,7 @@
+{
+  "$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+  "name": "joelazar.ios-signin",
+  "version": "0.1.0",
+  "title": "iOS link sign-in",
+  "description": "Lets the iOS Home Screen app sign in by pasting a Pi Roam sign-in link."
+}

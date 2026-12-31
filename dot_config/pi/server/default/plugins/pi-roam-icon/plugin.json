@@ -1,0 +1,7 @@
+{
+  "$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+  "name": "joelazar.pi-roam-icon",
+  "version": "0.1.0",
+  "title": "Pi Roam icon",
+  "description": "The official Pi mark as the favicon and Home Screen icons for this Pi."
+}
