@@ -4,9 +4,10 @@ idiomatic_version_file_enable_tools = ["node"]
 minimum_release_age = "7d"
 auto_install = true
 trusted_config_paths = ["~/Code/onomondo", "~/Code/joelazar"]
-# Use Homebrew's uv outside projects that pin one; a uv shim with no global
-# version errors instead of falling back (e.g. `brew bundle dump` runs `uv tool list`)
-shims.exclude = ["uv", "uvx"]
+# Use Homebrew's uv and go outside projects that pin them; a shim with no global
+# version errors instead of falling back (e.g. `brew bundle dump` runs `uv tool list`
+# and `go env GOBIN`)
+shims.exclude = ["uv", "uvx", "go", "gofmt"]
 
 [tools]
 node = "26"
