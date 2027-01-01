@@ -63,19 +63,19 @@ keybindings:
   # Custom keys are listed in help in this order. Builtins left untouched:
   # g c C W t P ctrl+d are builtin, so customs avoid them (m overrides merge on purpose).
   prs:
-    # ── Pi sessions (git wt worktree + new Rex tab) ──
+    # ── OpenCode sessions (git wt worktree + new Rex tab) ──
     - key: alt+r
-      name: review in pi
+      name: review in OpenCode
       command: >
         term-tab -t 'review: {{.RepoName}} PR #{{.PrNumber}}'
         (git -C {{.RepoPath}} wt {{.HeadRefName}})
-        'pi --model claude-code/claude-fable-5-2 --thinking high "/review pr {{.PrNumber}}"'
+        'opencode --prompt "/review pr {{.PrNumber}}"'
     - key: alt+f
-      name: fix in pi
+      name: fix in OpenCode
       command: >
         term-tab -t 'fix: {{.RepoName}} PR #{{.PrNumber}}'
         (git -C {{.RepoPath}} wt {{.HeadRefName}})
-        'pi "PR {{.PrNumber}} in {{.RepoName}} has failing checks or a merge conflict. Inspect it with gh pr checks and gh pr view, fix the cause in this worktree and run the relevant tests. Show me the diff before you commit or push."'
+        'opencode --prompt "PR {{.PrNumber}} in {{.RepoName}} has failing checks or a merge conflict. Inspect it with gh pr checks and gh pr view, fix the cause in this worktree and run the relevant tests. Show me the diff before you commit or push."'
     # ── Open / tools ─────────────────────────────
     - key: alt+e
       name: diff in CodeDiff
