@@ -4,6 +4,14 @@
     "name": "catppuccin",
     "mode": "dark"
   },
+  "keybinds": {
+    "model.cycle_favorite": "ctrl+space",
+    "model.cycle_favorite_reverse": "ctrl+shift+space",
+    "variant.cycle": "alt+t",
+    "prompt.history.previous": "up,ctrl+p",
+    "prompt.history.next": "down,ctrl+n",
+    "command.palette.show": "ctrl+shift+p,super+k"
+  },
   "plugins": [
     "./tui-plugins/lazygit"
   ],
