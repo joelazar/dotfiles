@@ -91,7 +91,7 @@ outer.right = 0
 #
 
 cmd-ctrl-alt-enter = 'exec-and-forget open -a "Rex"'
-cmd-ctrl-alt-space = 'exec-and-forget open /Applications/Claude.app'
+cmd-ctrl-alt-space = 'exec-and-forget open /Applications/OpenCode.app'
 cmd-ctrl-alt-d = 'exec-and-forget open -a Discord'
 cmd-ctrl-alt-b = 'exec-and-forget open -a Helium'
 cmd-ctrl-alt-o = 'exec-and-forget open -a Obsidian'
@@ -210,6 +210,10 @@ run = 'layout floating'
 
 [[on-window-detected]]
 if.app-id = 'com.superlogical.rex'
+run = ['layout tiling', 'move-node-to-workspace 1']
+
+[[on-window-detected]]
+if.app-id = 'ai.opencode.desktop'
 run = ['layout tiling', 'move-node-to-workspace 1']
 
 [[on-window-detected]]
