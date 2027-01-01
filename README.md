@@ -25,13 +25,15 @@ Neovim has its own repo: [nvim-config](https://github.com/joelazar/nvim-config).
 
 ## Coding agents
 
-I mostly use [pi](https://github.com/earendil-works/pi-mono), configured in [`dot_pi/private_agent/`](dot_pi/private_agent/). The packages I load are listed in [`pi.yaml`](.chezmoidata/pi.yaml), and many of them are mine:
+I mostly use [OpenCode](https://opencode.ai), configured in [`dot_config/opencode/`](dot_config/opencode/).
+
+I also keep [pi](https://github.com/earendil-works/pi-mono) for scripted one-shot jobs and on the Linux boxes, configured in [`dot_pi/private_agent/`](dot_pi/private_agent/). The packages I load are listed in [`pi.yaml`](.chezmoidata/pi.yaml), and many of them are mine:
 
 - [pi-extensions](https://github.com/joelazar/pi-extensions), my collection of pi extensions
 - [pi-lazygit](https://github.com/joelazar/pi-lazygit), [pi-nvim](https://github.com/joelazar/pi-nvim) and [pi-tuicr](https://github.com/joelazar/pi-tuicr), which open those tools from a session
 - [pi-copy-block](https://github.com/joelazar/pi-copy-block), which copies a code block from the last replies
 
-My [skills](https://github.com/joelazar/skills) are in a separate repo. There is also config here for [Claude Code](dot_claude/), [Codex](dot_codex/), [OpenCode](dot_config/opencode/) and [Antigravity](dot_gemini/).
+My [skills](https://github.com/joelazar/skills) are in a separate repo. There is also config here for [Claude Code](dot_claude/), [Codex](dot_codex/) and [Antigravity](dot_gemini/).
 
 The [guardrails config](dot_pi/private_agent/extensions/guardrails.json.tmpl) may be worth a look if you run agents on your own machine. It covers which files they can't read and which commands need my approval.
 
