@@ -30,7 +30,6 @@
   "$schema": "https://opencode.ai/config.json",
 {{- if eq .profile "mac" }}
   "model": "claude-agent/opus",
-  "skills": ["~/Code/onomondo/.pi/skills"],
 {{- else }}
   // exe.dev box: every model goes through the VM's LLM integration (exe.dev gateway), no API keys on
   // the box. The catalog providers keep their models.dev metadata (limits, reasoning variants such as
