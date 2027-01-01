@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Linear "Work on issue → Custom script" handler: open the issue in a Rex
-# session and start pi with Linear's prompt. Needs the Rex app running.
+# session and start OpenCode with Linear's prompt. Needs the Rex app running.
+# Named after pi, which it used to start; Linear's config points at this path.
 # Git repo: worktree via `git wt <branch>`. Otherwise: workDir as-is.
 # Wired up in ~/.linear/coding-tools.json.
 #
@@ -23,15 +24,15 @@ use_rex() {
     pgrep -x Rex >/dev/null 2>&1 && command -v rex >/dev/null 2>&1
 }
 
-# Show the Rex session labelled <id>, or create it in <dir> running pi.
-# pi runs under `fish -c` so the tab drops to a shell when pi exits.
+# Show the Rex session labelled <id>, or create it in <dir> running OpenCode.
+# It runs under `fish -c` so the tab drops to a shell when OpenCode exits.
 open_rex() {
     local dir="$1" id="$2" list sid out client
     list="$(rex ls --json)" || die "rex ls failed"
     sid="$(jq -r --arg l "$id" '.sessions[] | select(.label == $l) | .session_id' <<<"$list" | head -n1)"
     if [[ -z $sid ]]; then
         # shellcheck disable=SC2016 # $argv is expanded by fish
-        out="$(rex new "$id" -c "$dir" --json -- fish -c 'pi $argv; exec fish' "${LINEAR_PROMPT:-Work on Linear issue $id}" 2>&1)" ||
+        out="$(rex new "$id" -c "$dir" --json -- fish -c 'opencode --prompt "$argv"; exec fish' "${LINEAR_PROMPT:-Work on Linear issue $id}" 2>&1)" ||
             die "rex new failed: $out"
         sid="$(jq -r '.session_id // empty' <<<"$out")"
     fi
