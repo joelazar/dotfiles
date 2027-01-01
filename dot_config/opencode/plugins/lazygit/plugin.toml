@@ -1,0 +1,8 @@
+# lazygit in OpenCode Desktop. The TUI counterpart is ../../tui-plugins/lazygit.
+id = "lazygit"
+name = "lazygit"
+version = "1.0.0"
+contract = "1.22"
+entry = "init.ts"
+description = "Open lazygit in a side terminal tab"
+capabilities = ["terminal"]
