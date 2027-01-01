@@ -1,6 +1,9 @@
 ---
 description: "Review changes. Args: (empty)=uncommitted, branch <base>, commit <sha>, pr <n>, folder <paths>"
 agent: reviewer
+{{- if eq .profile "mac" }}
+model: claude-agent/fable#high
+{{- end }}
 ---
 Review target: `$ARGUMENTS`
 
