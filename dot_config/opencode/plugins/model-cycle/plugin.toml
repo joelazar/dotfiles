@@ -1,0 +1,7 @@
+# Model and effort cycling in OpenCode Desktop. The TUI has its own keys in ../../cli.json.
+id = "model-cycle"
+name = "Model cycle"
+version = "1.0.0"
+contract = "1.22"
+entry = "init.ts"
+description = "Cycle models and effort from the keyboard"
