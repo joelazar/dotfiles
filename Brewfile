@@ -336,6 +336,8 @@ cask "nvidia-geforce-now"
 cask "obsidian"
 # The official CLI for the OpenAI API.
 cask "openai/tools/openai", trusted: true
+# OpenCode desktop app
+cask "opencode-desktop"
 # Client program for the OpenVPN Access Server
 cask "openvpn-connect"
 # VPN client focusing on security
