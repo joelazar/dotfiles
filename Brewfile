@@ -296,6 +296,8 @@ cask "claude-code@latest"
 cask "cleanshot"
 # OpenAI's coding agent that runs in your terminal
 cask "codex"
+# Brings the power of Copilot coding agent directly to your terminal
+cask "copilot-cli"
 # Voice and text chat software
 cask "discord"
 # Web browser
@@ -336,10 +338,12 @@ cask "nvidia-geforce-now"
 cask "obsidian"
 # The official CLI for the OpenAI API.
 cask "openai/tools/openai", trusted: true
-# OpenCode desktop app
+# AI coding agent desktop client
 cask "opencode-desktop"
 # Client program for the OpenVPN Access Server
 cask "openvpn-connect"
+# Shared workspace for AI agents
+cask "pi-roam"
 # VPN client focusing on security
 cask "protonvpn"
 # Control your tools with a few keystrokes
@@ -356,6 +360,8 @@ cask "sonos"
 cask "spotify"
 # Video game digital distribution service
 cask "steam"
+# Keyboard launcher for apps, files, and clipboard history
+cask "anomalyco/tap/switchblade", trusted: true
 # Mesh VPN based on WireGuard
 cask "tailscale-app"
 # To-do list
