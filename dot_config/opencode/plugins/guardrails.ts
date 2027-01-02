@@ -1,6 +1,7 @@
 // Shell gate from pi's guardrails config (~/.pi/agent/extensions/guardrails.json), so pi, Claude Code
 // (dot_claude/hooks/executable_guardrails.mjs) and OpenCode share one rule set:
 // - permissionGate.autoDenyPatterns deny, allowedPatterns skip the gate, patterns ask
+// - pi-guardrails' built-in matchers (rm -rf, sudo, dd, mkfs, ...) ask too; OpenCode has no sandbox to fall back on
 // - noAccess policy paths named in a shell command deny (glob-like arguments ask), since the read/edit
 //   permission rules in opencode.jsonc only cover the file tools
 // The config is re-read when it changes. Errors fail open, like the Claude hook; opencode.jsonc policies
@@ -30,7 +31,7 @@ type Rule = {
 }
 type Compiled = { test: (s: string) => boolean; description: string }
 type PathRule = { deny: RegExp[]; allow: Compiled[]; message: string }
-type Gate = { deny: Compiled[]; allow: Compiled[]; ask: Compiled[]; paths: PathRule[] }
+type Gate = { deny: Compiled[]; allow: Compiled[]; ask: Compiled[]; builtins: boolean; paths: PathRule[] }
 
 let cached: { mtimeMs: number; gate: Gate | null } | undefined
 
@@ -88,12 +89,14 @@ function loadGate(): Gate | null {
   try {
     const config = JSON.parse(readFileSync(CONFIG, "utf8"))
     if (config.enabled !== false) {
-      const pg = config.features?.permissionGate === false ? {} : (config.permissionGate ?? {})
+      const gateOn = config.features?.permissionGate !== false
+      const pg = gateOn ? (config.permissionGate ?? {}) : {}
       const rules: Rule[] = config.features?.policies === false ? [] : (config.policies?.rules ?? [])
       gate = {
         deny: (pg.autoDenyPatterns ?? []).map(compile),
         allow: (pg.allowedPatterns ?? []).map(compile),
         ask: pg.requireConfirmation === false ? [] : (pg.patterns ?? []).map(compile),
+        builtins: gateOn && pg.requireConfirmation !== false && pg.useBuiltinMatchers !== false,
         paths: rules
           .filter((r) => r.enabled !== false && r.protection === "noAccess")
           .map((r) => ({
@@ -128,9 +131,65 @@ function pathTokens(command: string, cwd: string): { path: string; glob: boolean
   return out
 }
 
+// Shell words with quotes and escapes removed.
+function shellWords(command: string): string[] {
+  const words = command.match(/(?:"(?:\\.|[^"\\])*"|'[^']*'|\\.|[^\s"'\\])+/g) ?? []
+  return words.map((w) => w.replace(/"((?:\\.|[^"\\])*)"|'([^']*)'|\\(.)/g, (_, dq, sq, esc) => dq ?? sq ?? esc))
+}
+
+const shortFlag = (words: string[], flags: string) => words.some((w) => /^-[^-]/.test(w) && [...flags].some((f) => w.includes(f)))
+const anyWord = (words: string[], re: RegExp) => words.some((w) => re.test(w))
+
+const PRIVILEGE = new Set(["sudo", "doas", "pkexec"])
+const DISK = new Set(["mkfs", "wipefs", "blkdiscard", "fdisk", "sfdisk", "cfdisk", "parted", "sgdisk"])
+const SHELLS = new Set(["sh", "bash", "zsh", "dash", "fish"])
+const WRAPPERS = new Set(["env", "exec", "command", "builtin", "time", "nohup", "nice", "timeout", "xargs"])
+const HOST_ACCESS = /^--(privileged|(pid|network|userns|uts|ipc)=host)|^(-v|--volume=)?\/:|source=\/,|\/(docker|podman)\.sock/
+
+// Port of BUILTIN_MATCHERS in pi-guardrails/src/core/commands/dangerous.ts; keep the two in step.
+function dangerous(words: string[]): string | undefined {
+  const [cmd, sub] = words
+  if (cmd === "rm" && (shortFlag(words, "rR") || words.includes("--recursive")) && (shortFlag(words, "f") || words.includes("--force")))
+    return "recursive force delete"
+  if (cmd === "shred") return "secure file overwrite"
+  if (PRIVILEGE.has(cmd)) return "superuser command"
+  if (cmd === "dd" && anyWord(words, /^of=/)) return "disk write operation"
+  if (DISK.has(cmd) || cmd.startsWith("mkfs.")) return "disk format or partitioning"
+  const recursive = shortFlag(words, "R") || words.includes("--recursive")
+  if (cmd === "chmod" && recursive && anyWord(words, /^([0-7]?777|(a|ugo)\+rwx)$/)) return "insecure recursive permissions"
+  if (cmd === "chown" && recursive) return "recursive ownership change"
+  if ((cmd === "docker" || cmd === "podman") && (sub === "run" || sub === "create") && anyWord(words, HOST_ACCESS))
+    return "container with host access"
+}
+
+const MAX_NESTING = 4
+
+function builtinRisk(input: string[], depth = 0): string | undefined {
+  const start = input.findIndex((w) => !/^\w+=/.test(w))
+  if (start < 0) return
+  const words = [input[start].replace(/^.*\//, ""), ...input.slice(start + 1)]
+  const found = dangerous(words)
+  if (found || depth >= MAX_NESTING) return found
+  const [cmd, ...args] = words
+  // A wrapper's own options vary, so try the wrapped command at every position.
+  if (WRAPPERS.has(cmd)) {
+    for (let i = 0; i < args.length; i++) {
+      const risk = builtinRisk(args.slice(i), depth + 1)
+      if (risk) return risk
+    }
+    return
+  }
+  const scriptAt = SHELLS.has(cmd) ? args.findIndex((w) => /^-\w*c$/.test(w)) + 1 : 0
+  const script = cmd === "eval" ? args.join(" ") : scriptAt > 0 ? (args[scriptAt] ?? "") : ""
+  for (const part of script.split(/[;&|\n]+/)) {
+    const risk = builtinRisk(shellWords(part), depth + 1)
+    if (risk) return risk
+  }
+}
+
 type Verdict = { effect: "deny" | "ask"; message: string } | null
 
-function judge(gate: Gate, commands: string[], cwd: string | undefined): Verdict {
+function judge(gate: Gate, commands: string[], parts: string[], cwd: string | undefined): Verdict {
   for (const command of commands) {
     const denied = gate.deny.find((p) => p.test(command))
     if (denied) return { effect: "deny", message: `Guardrails blocked this command: ${denied.description}` }
@@ -149,6 +208,13 @@ function judge(gate: Gate, commands: string[], cwd: string | undefined): Verdict
     if (gate.allow.some((p) => p.test(command))) continue
     const risky = gate.ask.find((p) => p.test(command))
     if (risky) return { effect: "ask", message: `Guardrails: ${risky.description}` }
+  }
+  if (gate.builtins) {
+    for (const part of parts) {
+      if (gate.allow.some((p) => p.test(part))) continue
+      const risk = builtinRisk(shellWords(part))
+      if (risk) return { effect: "ask", message: `Guardrails: ${risk}` }
+    }
   }
   return null
 }
@@ -175,7 +241,7 @@ export default {
         const full = [...recent].reverse().find((r) => wanted.every((w) => r.squashed.includes(w)))
         // Without the full command, check each subcommand on its own and all of them joined.
         const commands = full ? [full.command] : [...parts, parts.join(" ; ")]
-        const verdict = judge(gate, commands, full?.cwd)
+        const verdict = judge(gate, commands, wanted, full?.cwd)
         if (!verdict) return
         if (verdict.effect === "deny" || event.effect === "allow") event.effect = verdict.effect
         event.message = verdict.message

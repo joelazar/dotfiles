@@ -153,6 +153,15 @@
             "pattern": "~/.npmrc"
           },
           {
+            "pattern": "~/.config/opencode/service.json"
+          },
+          {
+            "pattern": "~/.local/share/opencode/opencode.db*"
+          },
+          {
+            "pattern": "~/.local/state/opencode/service.json"
+          },
+          {
             "pattern": "~/.pi/**/auth.json"
           },
           {
@@ -401,7 +410,7 @@
         "regex": true
       },
       {
-        "pattern": "(>>?\\s*|\\btee\\s+(-a\\s+)?|\\bsed\\s+-i\\s*(''\\s*)?[^\\n;&|]*\\s|\\b(cp|mv|install|ln)\\s[^\\n;&|]*\\s|open\\([^)]*)['\"]?((~|\\$HOME|/Users/joelazar)/\\.(pi/agent/(extensions/guardrails\\.json|settings\\.json)|claude/settings(\\.local)?\\.json))|expanduser\\(['\"]~/\\.(claude/settings|pi/agent/(settings|extensions/guardrails))[^\\n]*['\"]w['\"]",
+        "pattern": "(>>?\\s*|\\btee\\s+(-a\\s+)?|\\bsed\\s+-i\\s*(''\\s*)?[^\\n;&|]*\\s|\\b(cp|mv|install|ln)\\s[^\\n;&|]*\\s|open\\([^)]*)['\"]?((~|\\$HOME|/Users/joelazar)/\\.(pi/agent/(extensions/guardrails\\.json|settings\\.json)|claude/settings(\\.local)?\\.json|config/opencode/(opencode\\.jsonc?|plugins/guardrails\\.ts)))|expanduser\\(['\"]~/\\.(claude/settings|pi/agent/(settings|extensions/guardrails)|config/opencode/(opencode\\.json|plugins/guardrails))[^\\n]*['\"]w['\"]",
         "description": "modifies live agent safety config instead of the chezmoi source",
         "regex": true
       },
@@ -490,6 +499,11 @@
         "pattern": "(^|[;&\\n]|&&|\\|\\|)\\s*gh\\s+auth\\s+(token\\s*($|[;&\\n])|status\\b[^;&|\\n]*(--show-token|\\s-t\\b))",
         "description": "printing a GitHub token into the transcript. Pass it inline instead, e.g. GH_TOKEN=$(gh auth token) cmd or gh auth token | docker login --password-stdin.",
         "regex": true
+      },
+      {
+        "pattern": "(^|[;&|(\\x60'\"\\n]|\\$\\()\\s*(\\w+=\\S*\\s+)*((sudo|env|exec|command|time|nohup|rtk)\\s+)*(\\S*/)?opencode\\s+([^;&|\\n]*\\s)?auth\\s+export\\b(?![^;&|\\n]*\\s(--help|-h)\\b)",
+        "description": "opencode auth export prints every stored credential. Use `opencode auth list` to see which accounts exist, or ask Joe to run it himself.",
+        "regex": true
       }
     ],
     "allowedPatterns": [
@@ -499,7 +513,7 @@
         "regex": true
       },
       {
-        "pattern": "^\\s*rm\\s+(?:-[rRfv]+\\s+)+/var/folders/(?!\\.\\.?(?:/|$))[\\w.@%+=-]+(?:/(?!\\.\\.?(?:/|$))[\\w.@%+=-]+)*/?(?:\\s+/var/folders/(?!\\.\\.?(?:/|$))[\\w.@%+=-]+(?:/(?!\\.\\.?(?:/|$))[\\w.@%+=-]+)*/?)*\\s*;?\\s*$",
+        "pattern": "^\\s*rm\\s+(?:-[rRfv]+\\s+)+(?:/private)?/var/folders/(?!\\.\\.?(?:/|$))[\\w.@%+=-]+(?:/(?!\\.\\.?(?:/|$))[\\w.@%+=-]+)*/?(?:\\s+(?:/private)?/var/folders/(?!\\.\\.?(?:/|$))[\\w.@%+=-]+(?:/(?!\\.\\.?(?:/|$))[\\w.@%+=-]+)*/?)*\\s*;?\\s*$",
         "description": "rm -rf confined to macOS TMPDIR (/var/folders)",
         "regex": true
       },
@@ -509,7 +523,7 @@
         "regex": true
       },
       {
-        "pattern": "^\\s*rm\\s+(?:-[rRfv]+\\s+)+(?:/Users/joelazar|~|\\$HOME|\\$\\{HOME\\})/go/pkg/mod/(?!\\.\\.?(?:/|$))[\\w.@%+=-]+(?:/(?!\\.\\.?(?:/|$))[\\w.@%+=-]+)*/?(?:\\s+(?:/Users/joelazar|~|\\$HOME|\\$\\{HOME\\})/go/pkg/mod/(?!\\.\\.?(?:/|$))[\\w.@%+=-]+(?:/(?!\\.\\.?(?:/|$))[\\w.@%+=-]+)*/?)*\\s*;?\\s*$",
+        "pattern": "^\\s*rm\\s+(?:-[rRfv]+\\s+)+(?:/Users/joelazar|~|\\$HOME|\\$\\{HOME\\})/[Gg]o/pkg/mod/(?!\\.\\.?(?:/|$))[\\w.@%+=-]+(?:/(?!\\.\\.?(?:/|$))[\\w.@%+=-]+)*/?(?:\\s+(?:/Users/joelazar|~|\\$HOME|\\$\\{HOME\\})/[Gg]o/pkg/mod/(?!\\.\\.?(?:/|$))[\\w.@%+=-]+(?:/(?!\\.\\.?(?:/|$))[\\w.@%+=-]+)*/?)*\\s*;?\\s*$",
         "description": "rm -rf of Go module cache (regenerable)",
         "regex": true
       }
