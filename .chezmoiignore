@@ -23,7 +23,8 @@ bootstrap.sh
 .claude/settings.base.json
 
 {{ if eq .profile "mac" }}
-# Linux only. The Mac's pi AGENTS.md is a symlink into ~/Code/joelazar/agents-md.
+# Linux only. The Mac's pi and OpenCode AGENTS.md are symlinks into ~/Code/joelazar/agents-md.
+.config/opencode/AGENTS.md
 .config/mise/mise.lock
 .local/bin/copy
 .local/bin/update-host
