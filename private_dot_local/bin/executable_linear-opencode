@@ -1,22 +1,21 @@
 #!/usr/bin/env bash
 # Linear "Work on issue → Custom script" handler: open the issue in a Rex
 # session and start OpenCode with Linear's prompt. Needs the Rex app running.
-# Named after pi, which it used to start; Linear's config points at this path.
 # Git repo: worktree via `git wt <branch>`. Otherwise: workDir as-is.
 # Wired up in ~/.linear/coding-tools.json.
 #
-# Usage: linear-pi <workDir> <branch> <identifier>   (prompt via LINEAR_PROMPT)
+# Usage: linear-opencode <workDir> <branch> <identifier>   (prompt via LINEAR_PROMPT)
 set -euo pipefail
 
 # Rex only puts `rex` on PATH inside its own terminals.
 REX_BIN_DIR="$HOME/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS"
 export PATH="/opt/homebrew/bin:$HOME/.local/bin:$PATH:$REX_BIN_DIR"
-LOG="${TMPDIR:-/tmp}/linear-pi.log"
+LOG="${TMPDIR:-/tmp}/linear-opencode.log"
 exec 2>>"$LOG"
 
 die() {
-    printf 'linear-pi: %s\n' "$1" >&2
-    osascript -e "display notification \"$1\" with title \"linear-pi\"" >/dev/null 2>&1 || true
+    printf 'linear-opencode: %s\n' "$1" >&2
+    osascript -e "display notification \"$1\" with title \"linear-opencode\"" >/dev/null 2>&1 || true
     exit 1
 }
 
@@ -44,7 +43,7 @@ open_rex() {
 }
 
 main() {
-    [[ $# -eq 3 ]] || die "usage: linear-pi <workDir> <branch> <identifier>"
+    [[ $# -eq 3 ]] || die "usage: linear-opencode <workDir> <branch> <identifier>"
     local dir="${1/#\~/$HOME}" branch="$2" id="$3"
     [[ -d $dir ]] || die "not a directory: $dir"
 

@@ -1,6 +1,6 @@
 {
   "openIssue": {
-    "path": "/Users/joelazar/.local/bin/linear-pi",
+    "path": "/Users/joelazar/.local/bin/linear-opencode",
     "args": [
       "{{workDir}}",
       "{{issue.branchName}}",
