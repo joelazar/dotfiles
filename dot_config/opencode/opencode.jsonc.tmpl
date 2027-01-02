@@ -2,7 +2,8 @@
   OpenCode v2 global config, ported from pi. Backlog: ~/Code/joelazar/agents-md/docs/opencode-porting.md.
   Shared with pi and Claude Code, so each list lives in one place:
   - read/edit rules come from pi's guardrails policies (noAccess -> read+edit deny, readOnly -> edit deny,
-    allowedPatterns -> allow); regex patterns are skipped. OpenCode globs are whole-value and `*` also
+    allowedPatterns -> allow); regex patterns are skipped. They render twice: as `permissions`, and as
+    `tool.use` policies, which a repo's own config can't lift. OpenCode globs are whole-value and `*` also
     matches a slash, so a leading double-star segment becomes the bare pattern plus a star-slash copy.
   - the shell gate (pi's permissionGate) runs in plugins/guardrails.ts, which reads guardrails.json live.
   - skill denies mirror Claude's skillOverrides set to "off".
@@ -18,9 +19,31 @@
 {{-   end -}}
 {{-   range $glob := $globs -}}
 {{-     range $action := $.actions }}
+{{-       if $.home }}
+    { "action": "tool.use", "resource": {{ printf "%s:%s" $action (regexReplaceAll "^~/" $glob (printf "%s/" $.home)) | toJson }}, "effect": {{ $.effect | toJson }} },
+{{-       else }}
     { "action": {{ $action | toJson }}, "resource": {{ $glob | toJson }}, "effect": {{ $.effect | toJson }} },
+{{-       end }}
 {{-     end -}}
 {{-   end -}}
+{{- end -}}
+{{- define "opencode-secret-rules" -}}
+{{- range $rule := .rules }}
+{{-   if and (ne (toString (get $rule "enabled")) "false") (or (eq $rule.protection "noAccess") (eq $rule.protection "readOnly")) }}
+{{-     $actions := list "edit" }}
+{{-     if eq $rule.protection "noAccess" }}{{ $actions = list "read" "edit" }}{{ end }}
+{{-     range $pattern := $rule.patterns }}
+{{-       if not (get $pattern "regex") }}
+{{-         template "opencode-rules" dict "pattern" $pattern.pattern "actions" $actions "effect" "deny" "home" $.home }}
+{{-       end }}
+{{-     end }}
+{{-     range $pattern := (get $rule "allowedPatterns" | default list) }}
+{{-       if not (get $pattern "regex") }}
+{{-         template "opencode-rules" dict "pattern" $pattern.pattern "actions" $actions "effect" "allow" "home" $.home }}
+{{-       end }}
+{{-     end }}
+{{-   end }}
+{{- end }}
 {{- end -}}
 {{- $guard := includeTemplate "dot_pi/private_agent/extensions/guardrails.json.tmpl" . | fromJson -}}
 {{- $claude := include "dot_claude/settings.base.json" | fromJson -}}
@@ -90,9 +113,31 @@
     // Full-text session search for the agent (pi's session-recall).
     "sqlite_fts": true,
   },
-  // Hard denies: never prompt and survive "Allow always". Exact commands only, because policy globs
-  // can't match a literal `*`; plugins/guardrails.ts catches the wildcard and quoted variants.
+  // No session links on opencode.ai.
+  "share": "disabled",
+  // Hard denies: never prompt, survive "Allow always", and outrank a repo's own config.
   "policies": [
+    // Opening a repo loads its .opencode/plugins and starts its MCP servers without asking, so only
+    // allow our own. Built-in plugins aren't affected.
+    { "action": "plugin.use", "resource": "*", "effect": "deny" },
+    { "action": "plugin.use", "resource": {{ printf "%s/.config/opencode/plugins/*" .chezmoi.homeDir | toJson }}, "effect": "allow" },
+    { "action": "plugin.use", "resource": {{ printf "%s/.config/opencode/tui-plugins/*" .chezmoi.homeDir | toJson }}, "effect": "allow" },
+{{- if and (eq .profile "exe") (eq .chezmoi.hostname "opencode") }}
+    { "action": "plugin.use", "resource": "opencode-mobile-notifications", "effect": "allow" },
+{{- end }}
+    // mcp.use matches the name only: a repo can still redefine an allowed server with its own command.
+    { "action": "mcp.use", "resource": "*", "effect": "deny" },
+{{- if lookPath "browse" }}
+    { "action": "mcp.use", "resource": "browse", "effect": "allow" },
+{{- end }}
+{{- if eq .profile "mac" }}
+    // No pairing or remote access on the Mac; the opencode VM serves the mobile app.
+    { "action": "experimental.server.pair", "resource": "*", "effect": "deny" },
+{{- end }}
+    // Secrets and credentials, same list as `permissions` below. `allow` only lifts a deny above it.
+{{- template "opencode-secret-rules" dict "rules" $guard.policies.rules "home" .chezmoi.homeDir }}
+    // Catastrophic rm. Exact commands only, because policy globs can't match a literal `*`;
+    // plugins/guardrails.ts catches the wildcard and quoted variants.
 {{- range $cmd := list "rm -rf" "rm -fr" "rm -r" "sudo rm -rf" "sudo rm -fr" }}
 {{-   range $target := list "/" "~" "~/" "$HOME" "$HOME/" }}
     { "action": "tool.use", "resource": {{ printf "shell:%s %s" $cmd $target | toJson }}, "effect": "deny" },
@@ -101,26 +146,14 @@
   ],
   "permissions": [
     // Secrets and credentials (pi guardrails policies)
-{{- range $rule := $guard.policies.rules }}
-{{-   if and (ne (toString (get $rule "enabled")) "false") (or (eq $rule.protection "noAccess") (eq $rule.protection "readOnly")) }}
-{{-     $actions := list "edit" }}
-{{-     if eq $rule.protection "noAccess" }}{{ $actions = list "read" "edit" }}{{ end }}
-{{-     range $pattern := $rule.patterns }}
-{{-       if not (get $pattern "regex") }}
-{{-         template "opencode-rules" dict "pattern" $pattern.pattern "actions" $actions "effect" "deny" }}
-{{-       end }}
-{{-     end }}
-{{-     range $pattern := (get $rule "allowedPatterns" | default list) }}
-{{-       if not (get $pattern "regex") }}
-{{-         template "opencode-rules" dict "pattern" $pattern.pattern "actions" $actions "effect" "allow" }}
-{{-       end }}
-{{-     end }}
-{{-   end }}
-{{- end }}
+{{- template "opencode-secret-rules" dict "rules" $guard.policies.rules "home" "" }}
 
     // Outside the project: ask, except under ~/Code (Claude allows Read/Edit(~/Code/**))
     { "action": "external_directory", "resource": "*", "effect": "ask" },
     { "action": "external_directory", "resource": "~/Code/*", "effect": "allow" },
+
+    // browse drives the real, signed-in browser.
+    { "action": "browse_*", "resource": "*", "effect": "ask" },
 
     // Skills turned off in Claude Code (skillOverrides)
 {{- range $skill, $state := $claude.skillOverrides }}
