@@ -99,7 +99,7 @@ Library
 .config/opencode
 {{ end }}
 
-{{ if not (and (eq .profile "exe") (hasPrefix "devbox-" .chezmoi.hostname)) }}
-# Pi Roam runs on devbox instances only.
+{{ if not (and (eq .profile "exe") (hasPrefix "devbox" .chezmoi.hostname)) }}
+# Pi Roam runs on devbox and devbox-* only.
 .config/pi
 {{ end }}

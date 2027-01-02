@@ -92,7 +92,7 @@ pi update --extensions
 pi update --all
 {{- end }}
 {{- if eq .profile "exe" }}
-{{- if hasPrefix "devbox-" .chezmoi.hostname }}
+{{- if hasPrefix "devbox" .chezmoi.hostname }}
 
 step "pi-roam"
 # The installer moves ~/.local/share/pi/install/current to the new build;

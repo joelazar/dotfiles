@@ -1,6 +1,6 @@
-{{- if and (eq .profile "exe") (hasPrefix "devbox-" .chezmoi.hostname) -}}
+{{- if and (eq .profile "exe") (hasPrefix "devbox" .chezmoi.hostname) -}}
 #!/usr/bin/env bash
-# Pi Roam on devbox instances, reachable through the exe.dev HTTPS proxy at
+# Pi Roam on devbox and devbox-*, reachable through the exe.dev HTTPS proxy at
 # https://<host>.exe.xyz:8799 (ports 3000-9999 are forwarded; 8799 is the Pi's
 # default port). Re-runs when this script changes.
 set -euo pipefail
