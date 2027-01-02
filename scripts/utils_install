@@ -103,24 +103,6 @@ setup_github_cli() {
     fi
 }
 
-install_bun_package() {
-    declare -r PACKAGENAME="$1"
-
-    execute "bun install -g $PACKAGENAME" "$PACKAGENAME"
-}
-
-install_npm_package() {
-    declare -r PACKAGENAME="$1"
-
-    execute "npm install -g $PACKAGENAME" "$PACKAGENAME"
-}
-
-install_pip_package() {
-    declare -r PACKAGENAME="$1"
-
-    execute "pip install --upgrade $PACKAGENAME" "$PACKAGENAME"
-}
-
 install_gh_plugin() {
     declare -r PLUGIN="$1"
     declare -r INSTALLED_PLUGINS=$(gh extension list)
@@ -136,28 +118,4 @@ install_uv_tool() {
     declare -r PACKAGENAME="$1"
 
     execute "uv tool install $PACKAGENAME" "$PACKAGENAME"
-}
-
-install_pi_package() {
-    declare -r PACKAGENAME="$1"
-
-    execute "pi install $PACKAGENAME" "$PACKAGENAME"
-}
-
-install_packages_from_list() {
-    local -r type="$1"
-    local -r installer="$2"
-    local -a packages=("${@:3}")
-
-    # Skip empty package lists so we don't print a header with nothing under it.
-    if [ "${#packages[@]}" -eq 0 ]; then
-        return 0
-    fi
-
-    echo ""
-    print_in_purple "$type packages"
-
-    for package in "${packages[@]}"; do
-        $installer "$package"
-    done
 }

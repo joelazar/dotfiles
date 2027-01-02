@@ -13,33 +13,6 @@ fi
 
 # Gum wrapper functions for common UI patterns
 
-# Execute command with gum spinner
-gum_execute() {
-    local -r CMDS="$1"
-    local -r MSG="${2:-$1}"
-    local -r SPINNER="${3:-dot}"
-
-    if cmd_exists "gum"; then
-        gum spin --spinner="$SPINNER" --title="$MSG" -- bash -c "$CMDS"
-    else
-        echo "⚙️  $MSG"
-        eval "$CMDS"
-    fi
-}
-
-# Convenient aliases for different spinner types
-gum_execute_pulse() {
-    gum_execute "$1" "$2" "pulse"
-}
-
-gum_execute_points() {
-    gum_execute "$1" "$2" "points"
-}
-
-gum_execute_moon() {
-    gum_execute "$1" "$2" "moon"
-}
-
 show_header() {
     local title="$1"
     local description="$2"
@@ -270,14 +243,6 @@ print_in_color() {
         "$(tput setaf "$2" 2>/dev/null)" \
         "$1" \
         "$(tput sgr0 2>/dev/null)"
-}
-
-print_info() {
-    if cmd_exists "gum"; then
-        gum style --foreground="$CYAN" "ℹ️  $1"
-    else
-        print_in_color "$1" 6
-    fi
 }
 
 print_in_green() {

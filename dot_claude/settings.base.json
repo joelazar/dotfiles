@@ -89,8 +89,6 @@
       "Bash(newfs*)",
       "Bash(rm -rf $HOME)",
       "Bash(rm -rf $HOME/)",
-      "Bash(rm -rf $PAI_DIR)",
-      "Bash(rm -rf $PAI_HOME)",
       "Bash(rm -rf /)",
       "Bash(rm -rf /*)",
       "Bash(rm -rf ~)",
