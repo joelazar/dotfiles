@@ -504,6 +504,11 @@
         "pattern": "(^|[;&|(\\x60'\"\\n]|\\$\\()\\s*(\\w+=\\S*\\s+)*((sudo|env|exec|command|time|nohup|rtk)\\s+)*(\\S*/)?opencode\\s+([^;&|\\n]*\\s)?auth\\s+export\\b(?![^;&|\\n]*\\s(--help|-h)\\b)",
         "description": "opencode auth export prints every stored credential. Use `opencode auth list` to see which accounts exist, or ask Joe to run it himself.",
         "regex": true
+      },
+      {
+        "pattern": "\\bopencode\\s+([^;&|\\n]*\\s)?debug\\s+paths\\s+([^;&|\\n]*\\s)?db\\b",
+        "description": "opencode debug paths db resolves the protected session database, which holds credentials, past the path rules. Use `opencode session` or `opencode stats` instead.",
+        "regex": true
       }
     ],
     "allowedPatterns": [

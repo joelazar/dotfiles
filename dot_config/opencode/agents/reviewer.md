@@ -87,6 +87,16 @@ permissions:
   - action: shell
     resource: "jq *"
     effect: allow
+  # Other agents and sessions run with their own permissions, so they could edit for the reviewer.
+  - action: opencode_api
+    resource: "*"
+    effect: deny
+  - action: subagent
+    resource: "*"
+    effect: deny
+  - action: subagent
+    resource: explore
+    effect: allow
 ---
 <!-- Ported from pi-review/review.ts REVIEW_RUBRIC. Regenerate from there if it changes. -->
 
