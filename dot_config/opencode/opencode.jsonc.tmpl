@@ -80,6 +80,16 @@
 {{- end }}
   // Keep prompt caches warm for 30 minutes after the last real request.
   "warming": true,
+{{- if eq .profile "mac" }}
+  // Without a model, explore inherits the parent session's (usually Opus).
+  "agents": { "explore": { "model": "claude-agent/haiku" } },
+{{- end }}
+  "experimental": {
+    // /btw opens a side thread that takes follow-ups.
+    "side_threads": true,
+    // Full-text session search for the agent (pi's session-recall).
+    "sqlite_fts": true,
+  },
   // Hard denies: never prompt and survive "Allow always". Exact commands only, because policy globs
   // can't match a literal `*`; plugins/guardrails.ts catches the wildcard and quoted variants.
   "policies": [

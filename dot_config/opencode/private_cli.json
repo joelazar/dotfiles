@@ -21,6 +21,14 @@
     "verbosity": "medium",
     "new_location": "launch"
   },
+  "attention": {
+    "notifications": true,
+    "sound": true
+  },
+  "experimental": {
+    "session-find": true,
+    "compaction_fold": true
+  },
   "terminal": {
     "copy": "manual"
   },
